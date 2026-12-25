@@ -297,6 +297,7 @@
             .tem-elrendezes .wheel-wrap svg { max-width: min(520px, 60vh); }
             .tem-elrendezes .slider-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 0; }
         }
+        .igen-nem { grid-template-columns: 1fr 1fr; margin-top: 8px; }
         .kulcsszo { display: block; font-weight: 800; margin-bottom: 2px; }
         .diagram-grid.lista .diagram-button { font-weight: 500; }
         input[type="password"] { width: 100%; padding: 12px; border: 2px solid #d8b4fe; border-radius: 8px; font-size: 1rem; font-family: inherit; margin: 6px 0; }
@@ -445,6 +446,10 @@ function updateProgress() {
 }
 
 function loadStep(index, nyisd = true) {
+    if (index > 0 && !(sessionData.biztonsag && sessionData.biztonsag.mehet)) {
+        biztonsagiKerdesek(() => loadStep(index, nyisd));
+        return;
+    }
     currentStep = index;
     const step = steps[index];
     updateProgress();
@@ -469,6 +474,106 @@ function loadStep(index, nyisd = true) {
             }
     }
 }
+
+// ===== Biztonsági kérdések az alkalom elején =====
+// surgos: ilyenkor nincs folytatás; a többinél csak akkor, ha szakember is tud róla
+const BIZTONSAGI = [
+    { kulcs: 'onsertes', surgos: true, cim: 'Önkárosító gondolat', kerdes: 'Van most olyan gondolatod, hogy kárt tennél magadban, vagy hogy nem akarsz élni?' },
+    { kulcs: 'veszely', surgos: true, cim: 'Krízis vagy veszély', kerdes: 'Vagy most olyan krízisben vagy veszélyben, amellyel nem tudsz egyedül megbirkózni, például bántanak otthon?' },
+    { kulcs: 'friss', surgos: false, cim: 'Friss megrázkódtatás', kerdes: 'Ért az elmúlt hetekben súlyos megrázkódtatás, például haláleset, baleset vagy bántalmazás?' },
+    { kulcs: 'allapot', surgos: false, cim: 'Súlyos lelki állapot', kerdes: 'Kezelnek most súlyos lelki betegséggel, vagy szoktad úgy érezni, hogy elveszíted a kapcsolatot a valósággal?' }
+];
+
+function biztonsagiKerdesek(utana) {
+    const v = {};
+    tarAblak(`<h3>🛟 Biztonsági kérdések</h3>
+        <div class="info-box purple" style="margin-top:16px">Tedd fel a kliensnek nyugodtan, a saját szavaiddal. A választ ő mondja, ne az inga.</div>
+        ${BIZTONSAGI.map(b => `<div class="alkalom" role="group" aria-label="${esc(b.cim)}"><p>${esc(b.kerdes)}</p><div class="btn-grid igen-nem">
+            <button class="diagram-button" data-k="${b.kulcs}" data-v="nem" aria-pressed="false">Nem</button><button class="diagram-button" data-k="${b.kulcs}" data-v="igen" aria-pressed="false">Igen</button></div></div>`).join('')}
+        <button class="btn btn-purple" id="biztonsagTovabb">Tovább →</button>
+        <button class="btn btn-secondary" onclick="tarBezar(); loadStep(0)">← Vissza a Ráhangolódáshoz</button>`);
+    document.querySelectorAll('.igen-nem button').forEach(g => g.onclick = () => {
+        v[g.dataset.k] = g.dataset.v;
+        document.querySelectorAll(`.igen-nem [data-k="${g.dataset.k}"]`).forEach(x => { const ez = x === g; x.classList.toggle('selected', ez); x.setAttribute('aria-pressed', ez); });
+    });
+    document.getElementById('biztonsagTovabb').onclick = () => {
+        if (BIZTONSAGI.some(b => !v[b.kulcs])) { alert('Mind a négy kérdésre kell válasz.'); return; }
+        const igen = BIZTONSAGI.filter(b => v[b.kulcs] === 'igen');
+        if (!igen.length) { sessionData.biztonsag = { valaszok: v, mehet: true }; tarBezar(); utana(); return; }
+        sessionData.biztonsag = { valaszok: v, mehet: false };
+        biztonsagiMegallas(igen, v, utana);
+    };
+}
+
+function biztonsagiMegallas(igen, v, utana) {
+    const surgos = igen.some(b => b.surgos);
+    tarAblak(`<h3>🛑 Ma ne oldást végezz</h3>
+        <div class="info-box yellow" style="margin-top:16px"><strong>${igen.map(b => esc(b.cim)).join(', ')}</strong><br><br>
+        ${surgos ? `Maradj a klienssel, hallgasd meg nyugodtan, és ne hagyd egyedül.<br><br>
+            <strong>Közvetlen veszélyben: <a href="tel:112">112</a></strong><br>
+            <strong>Lelki elsősegély, ingyenes, éjjel-nappal: <a href="tel:116123">116-123</a></strong><br><br>
+            Segíts neki, hogy még ma elérje az orvosát, egy pszichológust vagy egy megbízható hozzátartozót.`
+        : 'Javasold, hogy először orvossal, pszichológussal vagy pszichiáterrel beszéljen. Ma elég a meghallgatás és a nyugodt légzés.'}</div>
+        ${surgos ? '' : '<button class="btn btn-skip" id="szakember">A kezelő szakembere tud erről, és támogatja: folytatom</button>'}
+        <button class="btn btn-secondary" id="biztonsagUjra">✏️ Válaszok javítása</button>
+        <button class="btn btn-primary" onclick="tarBezar(); loadStep(0)">Megállok</button>`);
+    document.getElementById('biztonsagUjra').onclick = () => biztonsagiKerdesek(utana);
+    if (!surgos) document.getElementById('szakember').onclick = () => {
+        sessionData.biztonsag = { valaszok: v, mehet: true, szakember: true };
+        tarBezar(); utana();
+    };
+}
+
+// ===== „Ez ismerős neked?” – a feltáró válaszokról a kliens dönt =====
+const FELTARO = [3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19,20];
+
+// Ami a szövegekbe és a klienspéldányba kerülhet. A bővítés előtti alkalmaknál nincs ilyen adat, ott minden válasz számít.
+function elfogadott(kulcs) {
+    const v = sessionData.valasztasok[kulcs] || [];
+    const i = (sessionData.ismeros || {})[kulcs];
+    return FELTARO.includes(+kulcs) && i ? v.filter(x => i.includes(x)) : v;
+}
+function kliensValasz(k) {
+    if (!valasz(k)) return '';
+    return FELTARO.includes(+k) && (sessionData.ismeros || {})[k] ? elfogadott(k).join(', ') : valasz(k);
+}
+
+function ismerosKerdes(stepId, lista, utana) {
+    if (!sessionData.ismeros) sessionData.ismeros = {};
+    const elozo = sessionData.ismeros[stepId] || [];
+    const nincs = lista.filter(x => x.startsWith('Nincs ')), kerdezni = lista.filter(x => !nincs.includes(x));
+    sessionData.ismeros[stepId] = nincs; // amíg a kliens nem erősíti meg, nem kerül a szövegbe
+    if (!kerdezni.length) { utana(); return; }
+    const trauma = stepId === 6;
+    const kesz = l => { sessionData.ismeros[stepId] = nincs.concat(l); tarBezar(); utana(); };
+    const egy = kerdezni.length === 1;
+    tarAblak(`<h3>${trauma ? '🤍 Beszélt erről a kliens?' : '💬 Ez ismerős neked?'}</h3>
+        <div class="info-box ${trauma ? 'yellow' : 'purple'}" style="margin-top:16px">${trauma
+            ? 'Csak neked szól: ezt ne olvasd fel, és ne kérdezz rá. Azt jelöld, amiről a kliens magától beszélt.'
+            : 'Kérdezd meg a klienst. Az inga jelzése csak kérdés, a választ ő tudja.'}</div>
+        ${egy ? `<div class="answer-display"><div class="answer-value"><strong>${esc(kerdezni[0])}</strong></div></div>`
+              : `<p>Jelöld meg, ${trauma ? 'amit ő maga hozott szóba' : 'ami ismerős neki'}:</p><div class="diagram-grid">${kerdezni.map((x, i) => `<button class="diagram-button${elozo.includes(x) ? ' selected' : ''}" data-i="${i}" aria-pressed="${elozo.includes(x)}">${esc(x)}</button>`).join('')}</div>`}
+        <button class="btn btn-purple" id="ismerosIgen" style="margin-top:16px">${egy ? (trauma ? '✅ Igen, szóba hozta' : '✅ Igen, ismerős') : '✅ A megjelöltek kerüljenek a szövegbe'}</button>
+        <button class="btn btn-secondary" id="ismerosNem">${egy ? (trauma ? 'Nem beszélt róla' : 'Nem ismerős') : (trauma ? 'Egyikről sem beszélt' : 'Egyik sem ismerős')}</button>`);
+    document.querySelectorAll('#tarContent .diagram-button').forEach(g => g.onclick = () => g.setAttribute('aria-pressed', g.classList.toggle('selected')));
+    document.getElementById('ismerosIgen').onclick = () => {
+        if (egy) { kesz(kerdezni); return; }
+        const l = [...document.querySelectorAll('#tarContent .diagram-button.selected')].map(g => kerdezni[+g.dataset.i]);
+        if (!l.length) { alert('Jelölj meg legalább egyet, vagy válaszd a másik gombot.'); return; }
+        kesz(l);
+    };
+    document.getElementById('ismerosNem').onclick = () => kesz([]);
+}
+
+// ===== A kliens saját értékelése (0–10) =====
+const vanErtek = x => x !== null && x !== undefined;
+function sajatErtekeles(mezo, utana) {
+    const l = [...Array(11).keys()].map(String);
+    openDiagram({ title: 'A kliens saját értékelése', options: l, colors: diagrams.szazalek.colors },
+        'Kérdezd meg a klienst: 0 és 10 között mennyire terhel ez most? (0 = egyáltalán nem, 10 = nagyon)',
+        ertek => { sessionData.measurements[mezo] = parseInt(ertek); utana(); });
+}
+function sajatSzoveg(m) { return `${vanErtek(m.sajatKezdo) ? m.sajatKezdo : '–'} → ${vanErtek(m.sajatZaro) ? m.sajatZaro : '–'}`; }
 
 function renderTuning() {
     const card = document.getElementById('contentCard');
@@ -574,6 +679,7 @@ function renderClosing() {
 }
 
 function zaroMeres() {
+    if (!vanErtek(sessionData.measurements.sajatZaro)) { sajatErtekeles('sajatZaro', zaroMeres); return; }
     openDiagram('szazalek', steps[27].question, (answer) => {
         sessionData.measurements.final = answer;
         sessionData.answers[27] = answer;
@@ -592,8 +698,9 @@ function showFinalResults() {
         <h2>🙏 Kezelés Lezárása</h2>
         <div class="info-box green">
             <h3>📊 Eredmények</h3>
-            <p><strong>Kezdeti mérés:</strong> ${sessionData.measurements.initial || 'N/A'}</p>
-            <p><strong>Záró mérés:</strong> ${sessionData.measurements.final || 'N/A'}</p>
+            <p><strong>A kliens saját értékelése (0–10):</strong> ${sajatSzoveg(sessionData.measurements)}</p>
+            <p><strong>Kezdeti mérés (inga):</strong> ${sessionData.measurements.initial || 'N/A'}</p>
+            <p><strong>Záró mérés (inga):</strong> ${sessionData.measurements.final || 'N/A'}</p>
             <p><strong>Változás:</strong> ${valtozas}</p>
         </div>
         <div class="info-box purple">
@@ -623,8 +730,15 @@ function renderDiagramStep(step) {
             <div class="answer-display">
                 <div class="answer-label">💫 Jelenlegi válasz:</div>
                 <div class="answer-value">${sessionData.answers[step.id]}</div>
+                ${FELTARO.includes(step.id) && (sessionData.ismeros || {})[step.id] ? `<div class="answer-value"><small>${step.id === 6 ? 'A kliens beszélt róla' : 'A kliensnek ismerős'}: ${esc(elfogadott(step.id).join(', ') || '–')}</small></div>` : ''}
             </div>
         `;
+    }
+    const sajat = { 2: 'sajatKezdo', 27: 'sajatZaro' }[step.id];
+    if (sajat) {
+        card.innerHTML += `
+            ${vanErtek(sessionData.measurements[sajat]) ? `<div class="answer-display"><div class="answer-label">💬 A kliens saját értékelése:</div><div class="answer-value">${sessionData.measurements[sajat]} / 10</div></div>` : ''}
+            <button class="btn btn-purple" style="margin-bottom:16px" onclick="sajatErtekeles('${sajat}', () => loadStep(${step.id}, false))">💬 A kliens saját értékelése (0–10)</button>`;
     }
     
     card.innerHTML += `
@@ -636,6 +750,12 @@ function renderDiagramStep(step) {
 
 function openStepDiagram(stepId) {
     const step = steps[stepId];
+    // a kliens értékel előbb, hogy az inga száma ne befolyásolja
+    const sajat = { 2: 'sajatKezdo', 27: 'sajatZaro' }[stepId];
+    if (sajat && !vanErtek(sessionData.measurements[sajat])) {
+        sajatErtekeles(sajat, () => { loadStep(stepId, false); openStepDiagram(stepId); });
+        return;
+    }
     openDiagram(step.diagram, step.question, (answer, lista) => {
         sessionData.answers[stepId] = answer;
         sessionData.valasztasok[stepId] = lista;
@@ -651,7 +771,12 @@ function openStepDiagram(stepId) {
             return;
         }
         const jegyzetek = ADATOK[step.diagram].opciok.filter(o => o.emlekezteto && lista.includes(o.cimke)).map(o => o.emlekezteto);
-        alert('✅ Válasz rögzítve!' + (jegyzetek.length ? '\n\n' + jegyzetek.join('\n\n') : ''));
+        if (FELTARO.includes(stepId)) {
+            if (jegyzetek.length) alert(jegyzetek.join('\n\n'));
+            ismerosKerdes(stepId, lista, nextStep);
+            return;
+        }
+        alert('✅ Válasz rögzítve!');
         if (stepId === 24) {
             loadStep(24, false);
             openUjValasztas(true);
@@ -720,6 +845,7 @@ function kerdesTorol(i) {
 function skipStep() {
     sessionData.answers[currentStep] = 'Kihagyva';
     delete sessionData.valasztasok[currentStep];
+    if (sessionData.ismeros) delete sessionData.ismeros[currentStep];
     if (currentStep === 24) delete sessionData.valasztasok.ujValasztas;
     if (currentStep === 2) sessionData.measurements.initial = null;
     if (currentStep === 27) sessionData.measurements.final = null;
@@ -894,7 +1020,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function valasz(k){const v=sessionData.answers[k];return v&&v!=='Kihagyva'?v:'';}
 // A választott opciókhoz tartozó mondatok az adatfájlból
 function mondatok(tabla,kulcs,mezo='mondat'){
-  const v=sessionData.valasztasok[kulcs]||[];
+  const v=elfogadott(kulcs);
   return ADATOK[tabla].opciok.filter(o=>v.includes(o.cimke)&&o[mezo]).map(o=>o[mezo]);
 }
 function endDot(s){s=String(s).trim();return /[.!?]$/.test(s)?s:s+'.';}
@@ -931,7 +1057,7 @@ function generateReleasingText(){
     [...osszevon(erzes,/^Érzem magamban (.+)\.$/,l=>'Érzem magamban '+felsorol(l)+'.',3),
       ...osszevon(mondatok('eletterulet',3),/^Ezt (.+) tapasztaltam\.$/,l=>'Ezt '+felsorol(l)+' tapasztaltam.',3),
       erzes.length>1?'Köszönöm, hogy jeleztek nekem.':erzes.length?'Köszönöm, hogy jelzett nekem.':''],
-    [valasz(15)?'Eddig úgy védtem magam, ahogy tudtam.':'',
+    [kliensValasz(15)?'Eddig úgy védtem magam, ahogy tudtam.':'',
       ...osszevon(haszon,/^Ez a minta eddig (.+) adott nekem\.$/,l=>'Ez a minta eddig '+felsorol(l)+' adott nekem.',3),
       haszon.length?'Mostantól új módon gondoskodom magamról.':''],
     [...osszevon(kapcsolat,/^Visszaadom (.+), ami az övék?\.$/,l=>'Visszaadom '+felsorol(l)+', ami az '+(l.length>1||l[0]==='az őseimnek'?'övék':'övé')+'.',3),
@@ -965,6 +1091,7 @@ function cimkeFrissites(s){
     if(!t||!v||!v.some(x=>t[x])) return;
     s.valasztasok[st.id]=v.map(x=>t[x]||x);
     s.answers[st.id]=s.valasztasok[st.id].join(', ');
+    if(s.ismeros&&s.ismeros[st.id]) s.ismeros[st.id]=s.ismeros[st.id].map(x=>t[x]||x);
   });
 }
 function ujraGeneral(melyik){
@@ -994,7 +1121,7 @@ function renderRelease(){
       <label>Ami már megvan benne (erőforrás):</label><input type="text" id="x_res" value="${esc(e.resource)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.resource=this.value">
       <label>Egy kis lépés, ami most elég:</label><input type="text" id="x_step" value="${esc(e.smallStep)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.smallStep=this.value">
     </div>
-    <div class="info-box green">✨ Az oldás neuroplaszticitással történik. Az ingával csak a felszínre hozott rétegeket követjük. Olvasd fel a szöveget lassan, mondatonként megállva. Az üres soroknál várjatok egy teljes be- és kilégzést.</div>
+    <div class="info-box green">✨ A lassú légzés és az ismétlés segíthet, hogy az új gondolat ismerősebb legyen. A feltárt válaszok közül csak az van a szövegben, amit a kliens is magáénak érez. Olvasd fel a szöveget lassan, mondatonként megállva. Az üres soroknál várjatok egy teljes be- és kilégzést.</div>
     <div class="generated-text" id="releasePreview"></div>
     <button class="btn btn-primary" onclick="ujraGeneral('oldo')">🔄 Szöveg frissítése a megadott adatokkal</button>
     <button class="btn btn-purple" onclick="nextStep()">Oldás befejezve ✨</button>`;
@@ -1011,7 +1138,7 @@ function renderTexts(){
   const e=sessionData.extra;
   let rows='';
   Object.keys(sessionData.answers).forEach(k=>{
-    const v=sessionData.answers[k]; if(!CLIENT_LABELS[k]||!v||v==='Kihagyva')return;
+    const v=kliensValasz(k); if(!CLIENT_LABELS[k]||!v)return;
     if(sessionData.clientInclude[k]===undefined) sessionData.clientInclude[k]=!CLIENT_DEFAULT_OFF.includes(+k);
     rows+=`<label style="display:block;margin:4px 0"><input type="checkbox" ${sessionData.clientInclude[k]?'checked':''} onchange="sessionData.clientInclude[${k}]=this.checked"> <strong>${esc(CLIENT_LABELS[k])}:</strong> ${esc(v)}</label>`;
   });
@@ -1033,7 +1160,7 @@ function renderTexts(){
     <div class="info-box blue"><strong>Kérdések otthonra (legfeljebb 3)</strong>
       ${(kerdesek.length?'<p style="margin:6px 0">Ezeket a kérdéseket kapja meg a kliens:</p>':'')+kerdesek.map((k,i)=>`<div class="kerdes-sor"><span>${i+1}. ${esc(k)}</span><button aria-label="Kérdés törlése: ${esc(k)}" title="Törlés" onclick="kerdesTorol(${i})">✖</button></div>`).join('')||'<br><small>Ha nem választasz, a klienspéldányba az eddigi három állandó kérdés kerül.</small>'}
       <button class="btn btn-purple" onclick="openKerdesek()">❓ Lehetőségnyitó kérdések táblája</button></div>
-    <div class="info-box blue"><strong>Mi kerüljön a klienspéldányba?</strong><br><br>${rows||'Nincs még rögzített válasz.'}<br><small>A 6., 7., 8. lépés, a mélyebb réteg és a minta haszna alapból ki van kapcsolva.</small></div>
+    <div class="info-box blue"><strong>Mi kerüljön a klienspéldányba?</strong><br><br>${rows||'Nincs még rögzített válasz.'}<br><small>Csak az szerepel itt, ami a kliensnek is ismerős. A 6., 7., 8. lépés, a mélyebb réteg és a minta haszna alapból ki van kapcsolva.</small></div>
     <div class="info-box blue"><strong>Kezelői megjegyzés (csak a kezelői lapra kerül)</strong><br>
       <textarea style="width:100%;min-height:90px;padding:10px;margin-top:6px" oninput="sessionData.extra.note=this.value">${esc(e.note)}</textarea></div>
     <div class="info-box purple"><label><input type="checkbox" ${e.reviewed?'checked':''} onchange="sessionData.extra.reviewed=this.checked"> <strong>Átnéztem és igazítottam a szövegeket. A kliens minden mondatot el tud fogadni.</strong></label></div>
@@ -1048,8 +1175,9 @@ function showWarn(){
   el.innerHTML=w.length?'⚠️ <strong>Átnézendő mondatok (az 5 szabály szerint):</strong><ul>'+w.slice(0,8).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'✅ A szövegben nincs tagadó vagy túl hosszú szerkezet.';
 }
 function pct(s){const n=parseInt(String(s||'').replace('%',''));return isNaN(n)?null:n;}
-function barSvg(a,b){
-  const bar=(y,l,v,c)=>`<text x="0" y="${y+14}" font-size="13">${l}</text><rect x="90" y="${y}" width="400" height="20" fill="#eee" rx="4"/><rect x="90" y="${y}" width="${v==null?0:4*v}" height="20" fill="${c}" rx="4"/><text x="${v==null?500:96+4*v}" y="${y+15}" font-size="13">${v==null?'–':v+'%'}</text>`;
+function barSvg(a,b,sajat){
+  const felirat=v=>sajat?v/10+' / 10':v+'%';
+  const bar=(y,l,v,c)=>`<text x="0" y="${y+14}" font-size="13">${l}</text><rect x="90" y="${y}" width="400" height="20" fill="#eee" rx="4"/><rect x="90" y="${y}" width="${v==null?0:4*v}" height="20" fill="${c}" rx="4"/><text x="${v==null?500:96+4*v}" y="${y+15}" font-size="13">${v==null?'–':felirat(v)}</text>`;
   return `<svg viewBox="0 0 560 70" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Arial">${bar(4,'Az elején',a,'#8b5cf6')}${bar(38,'A végén',b,'#10b981')}</svg>`;
 }
 function docShell(title,body){
@@ -1066,14 +1194,14 @@ function downloadClient(){
   if(!sessionData.extra.reviewed){alert('Előbb jelöld be, hogy átnézted és igazítottad a szövegeket.');return;}
   const e=sessionData.extra,m=sessionData.measurements,s=sessionStamp();
   let rows='';
-  Object.keys(sessionData.answers).forEach(k=>{const v=sessionData.answers[k];if(CLIENT_LABELS[k]&&v&&v!=='Kihagyva'&&(sessionData.clientInclude[k]!==undefined?sessionData.clientInclude[k]:!CLIENT_DEFAULT_OFF.includes(+k)))rows+=`<tr><th>${esc(CLIENT_LABELS[k])}</th><td>${esc(v)}</td></tr>`;});
+  Object.keys(sessionData.answers).forEach(k=>{const v=kliensValasz(k);if(CLIENT_LABELS[k]&&v&&(sessionData.clientInclude[k]!==undefined?sessionData.clientInclude[k]:!CLIENT_DEFAULT_OFF.includes(+k)))rows+=`<tr><th>${esc(CLIENT_LABELS[k])}</th><td>${esc(v)}</td></tr>`;});
   const tasks=[e.task1,e.task2,e.task3].filter(Boolean).map(t=>'<li>☐ '+esc(t)+'</li>').join('');
   const kv=sessionData.valasztasok.kerdesek||[];
   const kerdesek=kv.length?kv:['Mikor éreztem ezen a héten egy kicsit nagyobb nyugalmat?','Mi segített ebben?','Mit tettem, ami kicsi, de nekem jól esett?'];
   const i=pct(m.initial),f=pct(m.final);
   const body=`<h1>Az én utam</h1><p>${esc(sessionData.clientName||'')} · ${s.date}</p>
   <h2>Amit ma megfogalmaztál</h2><table>${rows||'<tr><td>–</td></tr>'}</table>
-  <h2>Mennyit változott?</h2>${barSvg(i,f)}<p>${i!=null&&f!=null?'A terhelés '+i+'%-ról '+f+'%-ra változott.':''}</p>
+  <h2>Mennyit változott?</h2>${vanErtek(m.sajatKezdo)||vanErtek(m.sajatZaro)?'<h3>A te értékelésed</h3>'+barSvg(vanErtek(m.sajatKezdo)?m.sajatKezdo*10:null,vanErtek(m.sajatZaro)?m.sajatZaro*10:null,true)+'<h3>Ingás mérés</h3>':''}${barSvg(i,f)}
   <h2>A te szövegeid</h2><h3>Oldó szöveg</h3><div class="t">${esc(sessionData.releasingTexts)}</div><h3>Integráló szöveg</h3><div class="t">${esc(sessionData.integratingTexts)}</div>
   <h2>Otthoni gyakorlatok</h2><h3>Légzés (2 perc, naponta egyszer)</h3><ol><li>Ülj egyenes háttal, a lábad a földön.</li><li>Lélegezz be az orron át, négyig számolva.</li><li>Lélegezz ki lassan a szádon át, hatig számolva.</li><li>Ismételd nyolcszor.</li></ol>
   ${e.thought?'<h3>Pozitív gondolat a hétre</h3><p><strong>'+esc(e.thought)+'</strong></p>':''}
@@ -1086,12 +1214,14 @@ function downloadPractitioner(){
   ensureExtra();
   const e=sessionData.extra,m=sessionData.measurements,t=sessionData.temValues,s=sessionStamp();
   let rows='';
-  Object.keys(sessionData.answers).forEach(k=>{const st=steps[k],v=sessionData.answers[k];if(st&&v&&v!=='Kihagyva')rows+=`<tr><th>${esc(st.name)}</th><td>${esc(v)}</td><td>${sessionData.clientInclude&&sessionData.clientInclude[k]?'igen':'–'}</td></tr>`;});
+  Object.keys(sessionData.answers).forEach(k=>{const st=steps[k],v=sessionData.answers[k];if(st&&v&&v!=='Kihagyva')rows+=`<tr><th>${esc(st.name)}</th><td>${esc(v)}</td><td>${FELTARO.includes(+k)&&(sessionData.ismeros||{})[k]?esc(elfogadott(k).join(', ')||'egyik sem'):'–'}</td><td>${kliensValasz(k)&&sessionData.clientInclude&&sessionData.clientInclude[k]?'igen':'–'}</td></tr>`;});
   const i=pct(m.initial),f=pct(m.final);
+  const bz=sessionData.biztonsag;
   const body=`<h1>IBAR 2.0 – Kezelői dokumentáció (bizalmas)</h1><p>Azonosító: ${esc(sessionData.clientName||'–')} · Dátum: ${s.date}</p>
-  <h2>Mérések</h2><table><tr><th>Kezdő</th><th>Záró</th><th>Változás</th></tr><tr><td>${m.initial||'–'}</td><td>${m.final||'–'}</td><td>${i!=null&&f!=null?(i===f?'nincs változás':Math.abs(i-f)+' százalékpont '+(i>f?'csökkenés':'növekedés')):'–'}</td></tr></table>
+  <h2>Biztonsági kérdések</h2><p>${bz?BIZTONSAGI.map(b=>esc(b.cim)+': '+esc(bz.valaszok[b.kulcs]||'–')).join(' · ')+(bz.szakember?'<br>A kezelő jelzése szerint a kliens szakembere tud erről, és támogatja a munkát.':''):'–'}</p>
+  <h2>Mérések</h2><p>A kliens saját értékelése (0–10): <strong>${sajatSzoveg(m)}</strong></p><p>Ingás mérés:</p><table><tr><th>Kezdő</th><th>Záró</th><th>Változás</th></tr><tr><td>${m.initial||'–'}</td><td>${m.final||'–'}</td><td>${i!=null&&f!=null?(i===f?'nincs változás':Math.abs(i-f)+' százalékpont '+(i>f?'csökkenés':'növekedés')):'–'}</td></tr></table>
   <p>TEM: testi ${t.Testi}% · érzelmi ${t.Erzelmi}% · mentális ${t.Mentalis}%</p>${barSvg(i,f)}
-  <h2>Lépések válaszai</h2><table><tr><th>Lépés</th><th>Válasz</th><th>Klienspéldányban</th></tr>${rows}</table>
+  <h2>Lépések válaszai</h2><table><tr><th>Lépés</th><th>Válasz (inga)</th><th>A kliensnek ismerős / beszélt róla</th><th>Klienspéldányban</th></tr>${rows}</table>
   <h2>Szükségletek és erőforrások</h2><table><tr><th>Szükséglet</th><td>${esc(e.need)}</td></tr><tr><th>Erőforrás</th><td>${esc(e.resource)}</td></tr><tr><th>Kis lépés</th><td>${esc(e.smallStep)}</td></tr><tr><th>Önelfogadás</th><td>${esc((sessionData.valasztasok.onelfogadas||[]).join(', '))}</td></tr><tr><th>Új választások</th><td>${esc((sessionData.valasztasok.ujValasztas||[]).join(', '))}</td></tr></table>
   <h2>Otthoni rész</h2><ul>${[e.thought,e.task1,e.task2,e.task3].concat(sessionData.valasztasok.kerdesek||[]).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>–</li>'}</ul>
   <h2>Oldó szöveg (a kezelő által átnézett)</h2><div class="t">${esc(sessionData.releasingTexts)}</div><h2>Integráló szöveg</h2><div class="t">${esc(sessionData.integratingTexts)}</div>
@@ -1226,7 +1356,7 @@ function alkalomMentese() {
 
 function alkalomSor(a) {
     const m = a.adat.measurements;
-    return `<div class="alkalom"><strong>${datumHu(a.datum)}</strong> · ${esc(m.initial || '–')} → ${esc(m.final || '–')}
+    return `<div class="alkalom"><strong>${datumHu(a.datum)}</strong> · ${vanErtek(m.sajatKezdo) || vanErtek(m.sajatZaro) ? `saját: ${sajatSzoveg(m)} · inga: ` : ''}${esc(m.initial || '–')} → ${esc(m.final || '–')}
         <button class="btn btn-secondary btn-kicsi" onclick="alkalomMutat('${esc(a.id)}')">Megnyitás</button></div>`;
 }
 
@@ -1275,9 +1405,9 @@ function alkalomMutat(id) {
     const a = alkalomLista.find(x => x.id === id), d = a.adat, e = d.extra || {}, v = d.valasztasok || {}, t = d.temValues;
     const sor = (c, x) => x ? `<div class="answer-display"><div class="answer-label">${esc(c)}</div><div class="answer-value" style="white-space:pre-line">${esc(x)}</div></div>` : '';
     tarAblak(`<h3>${esc(d.clientName)} · ${datumHu(a.datum)}</h3>
-        <div class="info-box green" style="margin-top:16px">Kezdeti mérés: <strong>${esc(d.measurements.initial || '–')}</strong><br>Záró mérés: <strong>${esc(d.measurements.final || '–')}</strong><br>TEM: testi ${+t.Testi}% · érzelmi ${+t.Erzelmi}% · mentális ${+t.Mentalis}%</div>
+        <div class="info-box green" style="margin-top:16px">A kliens saját értékelése (0–10): <strong>${sajatSzoveg(d.measurements)}</strong><br>Kezdeti mérés (inga): <strong>${esc(d.measurements.initial || '–')}</strong><br>Záró mérés (inga): <strong>${esc(d.measurements.final || '–')}</strong><br>TEM: testi ${+t.Testi}% · érzelmi ${+t.Erzelmi}% · mentális ${+t.Mentalis}%</div>
         ${sor('Kezelői megjegyzés', e.note)}
-        ${steps.filter(s => ![1, 2, 14, 21, 27].includes(s.id) && d.answers[s.id] !== 'Kihagyva').map(s => sor(s.name, d.answers[s.id])).join('')}
+        ${steps.filter(s => ![1, 2, 14, 21, 27].includes(s.id) && d.answers[s.id] !== 'Kihagyva').map(s => sor(s.name, d.answers[s.id] && d.answers[s.id] + (FELTARO.includes(s.id) && (d.ismeros || {})[s.id] ? `\n(${s.id === 6 ? 'a kliens beszélt róla' : 'a kliensnek ismerős'}: ${d.ismeros[s.id].join(', ') || 'egyik sem'})` : ''))).join('')}
         ${sor('Szükséglet', e.need)}${sor('Erőforrás', e.resource)}${sor('Kis lépés', e.smallStep)}
         ${sor('Önelfogadás', (v.onelfogadas || []).join(', '))}${sor('Új választások', (v.ujValasztas || []).join(', '))}
         ${sor('Pozitív gondolat', e.thought)}${sor('Otthoni feladatok', [e.task1, e.task2, e.task3].filter(Boolean).join('\n'))}
