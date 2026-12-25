@@ -288,6 +288,15 @@
         .kerdes-sor { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #dbeafe; color: #1f2937; }
         .kerdes-sor span { flex: 1; }
         .kerdes-sor button { flex: none; width: 44px; height: 44px; border: none; background: none; color: #6b7280; font-size: 1.1rem; cursor: pointer; }
+        .tem-szint { padding: 12px; margin-bottom: 12px; border: 2px solid #e9d5ff; border-radius: 8px; cursor: pointer; }
+        .tem-szint.aktiv { border-color: #9333ea; background: #faf5ff; }
+        /* táblagép: nagyobb kör, a TEM három értéke a kör alatt egymás mellett */
+        @media (min-width: 700px) {
+            .wheel-wrap svg { max-width: min(600px, 72vh); }
+            .diagram-button { font-size: 1.05rem; }
+            .tem-elrendezes .wheel-wrap svg { max-width: min(520px, 60vh); }
+            .tem-elrendezes .slider-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 0; }
+        }
         .kulcsszo { display: block; font-weight: 800; margin-bottom: 2px; }
         .diagram-grid.lista .diagram-button { font-weight: 500; }
         input[type="password"] { width: 100%; padding: 12px; border: 2px solid #d8b4fe; border-radius: 8px; font-size: 1rem; font-family: inherit; margin: 6px 0; }
@@ -484,42 +493,67 @@ function renderTuning() {
 
 
 
+const TEM_SZINTEK = [
+    { kulcs: 'Testi', felirat: '🫀 Testi szint' },
+    { kulcs: 'Erzelmi', felirat: '💚 Érzelmi szint' },
+    { kulcs: 'Mentalis', felirat: '🧠 Mentális szint' }
+];
+let temAktiv = 'Testi';
+
 function renderTEMMeasurement() {
     const card = document.getElementById('contentCard');
     card.innerHTML += `
         <div class="info-box purple">
             Mérd meg, hogy a blokk mennyire érint a Testi, Érzelmi és Mentális szinteken (0-100%).
         </div>
-        <div class="slider-container">
-            <div class="slider-group">
-                <label>🫀 Testi szint: <span id="testiValue" class="slider-value">${sessionData.temValues.Testi}%</span></label>
-                <div class="slider-wrapper">
-                    <input type="range" min="0" max="100" value="${sessionData.temValues.Testi}" 
-                        class="slider" id="testiSlider" oninput="updateSlider('Testi', this.value)">
-                </div>
-            </div>
-            <div class="slider-group">
-                <label>💚 Érzelmi szint: <span id="erzelmiValue" class="slider-value">${sessionData.temValues.Erzelmi}%</span></label>
-                <div class="slider-wrapper">
-                    <input type="range" min="0" max="100" value="${sessionData.temValues.Erzelmi}" 
-                        class="slider" id="erzelmiSlider" oninput="updateSlider('Erzelmi', this.value)">
-                </div>
-            </div>
-            <div class="slider-group">
-                <label>🧠 Mentális szint: <span id="mentalisValue" class="slider-value">${sessionData.temValues.Mentalis}%</span></label>
-                <div class="slider-wrapper">
-                    <input type="range" min="0" max="100" value="${sessionData.temValues.Mentalis}" 
-                        class="slider" id="mentalisSlider" oninput="updateSlider('Mentalis', this.value)">
-                </div>
+        <div class="question-box" id="temKerdes" aria-live="polite"></div>
+        <div class="tem-elrendezes">
+            <div id="temKor"></div>
+            <div class="slider-container">
+                ${TEM_SZINTEK.map(s => `
+                <div class="slider-group tem-szint" id="tem${s.kulcs}" onclick="temValaszt('${s.kulcs}')">
+                    <label for="${s.kulcs.toLowerCase()}Slider">${s.felirat}: <span id="${s.kulcs.toLowerCase()}Value" class="slider-value">${sessionData.temValues[s.kulcs]}%</span></label>
+                    <div class="slider-wrapper">
+                        <input type="range" min="0" max="100" value="${sessionData.temValues[s.kulcs]}"
+                            class="slider" id="${s.kulcs.toLowerCase()}Slider" oninput="temValaszt('${s.kulcs}'); updateSlider('${s.kulcs}', this.value)">
+                    </div>
+                </div>`).join('')}
             </div>
         </div>
         <button class="btn btn-primary" onclick="saveTEM()">Mentés és tovább</button>
     `;
+    // ugyanaz a körtábla, mint a többi mérésnél; az érték a kijelölt szinthez kerül
+    const gombok = diagrams.szazalek.options.map(o => {
+        const g = document.createElement('button');
+        g.onclick = () => temErtek(parseInt(o));
+        return g;
+    });
+    document.getElementById('temKor').appendChild(buildWheel(diagrams.szazalek, gombok));
+    temValaszt('Testi');
+}
+
+function temValaszt(kulcs) {
+    temAktiv = kulcs;
+    TEM_SZINTEK.forEach(s => document.getElementById('tem' + s.kulcs).classList.toggle('aktiv', s.kulcs === kulcs));
+    document.getElementById('temKerdes').textContent = `${TEM_SZINTEK.find(s => s.kulcs === kulcs).felirat}: mennyire érinti a blokk?`;
+    temKorJeloles();
+}
+
+function temKorJeloles() {
+    document.querySelectorAll('#temKor .wheel-seg').forEach((seg, i) => seg.classList.toggle('selected', parseInt(diagrams.szazalek.options[i]) === sessionData.temValues[temAktiv]));
+}
+
+function temErtek(ertek) {
+    document.getElementById(temAktiv.toLowerCase() + 'Slider').value = ertek;
+    updateSlider(temAktiv, ertek);
+    const kov = TEM_SZINTEK[TEM_SZINTEK.findIndex(s => s.kulcs === temAktiv) + 1];
+    if (kov) temValaszt(kov.kulcs);
 }
 
 function updateSlider(type, value) {
     sessionData.temValues[type] = parseInt(value);
     document.getElementById(type.toLowerCase() + 'Value').textContent = value + '%';
+    temKorJeloles();
 }
 
 function saveTEM() {
@@ -1286,6 +1320,25 @@ async function masolatVissza(fajl) {
         } catch (e) { tarHiba(e.message === 'jelszo' ? 'Ez a jelszó nem egyezik.' : 'Ez a fájl nem olvasható biztonsági másolatként.'); }
     };
 }
+
+// ===== Ébren tartott képernyő =====
+// Amíg a program elöl van, a képernyő nem alszik el. 30 perc érintés nélkül visszaáll a készülék saját beállítása.
+let ebrenZar = null, ebrenKeres = false, ebrenIdozito = null;
+async function ebrenTart() {
+    clearTimeout(ebrenIdozito);
+    ebrenIdozito = setTimeout(() => { if (ebrenZar) ebrenZar.release().catch(() => {}); }, 30 * 60 * 1000);
+    if (!('wakeLock' in navigator) || document.hidden || ebrenZar || ebrenKeres) return;
+    ebrenKeres = true;
+    try {
+        const zar = await navigator.wakeLock.request('screen');
+        ebrenZar = zar;
+        zar.addEventListener('release', () => { if (ebrenZar === zar) ebrenZar = null; });
+    } catch (e) { /* például energiatakarékos módban a készülék elutasíthatja */ }
+    ebrenKeres = false;
+}
+['click', 'input', 'touchstart'].forEach(t => document.addEventListener(t, ebrenTart, { passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ebrenTart(); });
+ebrenTart();
 
 inditas();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
