@@ -92,9 +92,9 @@ const ADATOK = {
     ]
   },
   trauma: {
-    cim: "Trauma Mélyítés",
+    cim: "Érzékeny életesemények",
     opciok: [
-      { cimke: "Nincs trauma", szin: "#bbf7d0" },
+      { cimke: "Nincs ilyen esemény", szin: "#bbf7d0" },
       { cimke: "Megszégyenítés", szin: "#fca5a5" },
       { cimke: "Bántalmazás", szin: "#fcd5d5" },
       { cimke: "Elhanyagolás", szin: "#fecaca" },
@@ -304,7 +304,7 @@ const ADATOK = {
     ]
   },
   haszon: {
-    cim: "Másodlagos Haszon",
+    cim: "A minta védelmi szerepe",
     opciok: [
       { cimke: "Biztonság/Védelem", szin: "#bbf7d0", mondat: "Ez a minta eddig biztonságot adott nekem." },
       { cimke: "Figyelem kapása", szin: "#bfdbfe", mondat: "Ez a minta eddig figyelmet adott nekem." },
@@ -382,12 +382,12 @@ const ADATOK = {
     ]
   },
   szinek: {
-    cim: "Gyógyító Színek",
+    cim: "Támogató színek",
     opciok: [
       { cimke: "Fehér (tisztítás)", szin: "#f9fafb", mondat: "Fehér fény vesz körül." },
       { cimke: "Arany (bőség)", szin: "#fde68a", mondat: "Arany fény vesz körül." },
       { cimke: "Rózsaszín (szeretet)", szin: "#fbcfe8", mondat: "Rózsaszín fény vesz körül." },
-      { cimke: "Zöld (gyógyulás)", szin: "#bbf7d0", mondat: "Zöld fény vesz körül." },
+      { cimke: "Zöld (megújulás)", szin: "#bbf7d0", mondat: "Zöld fény vesz körül." },
       { cimke: "Kék (béke)", szin: "#bfdbfe", mondat: "Kék fény vesz körül." },
       { cimke: "Lila (szellemiség)", szin: "#e9d5ff", mondat: "Lila fény vesz körül." },
       { cimke: "Sárga (öröm)", szin: "#fef3c7", mondat: "Sárga fény vesz körül." },
@@ -399,7 +399,7 @@ const ADATOK = {
     ]
   },
   kristaly: {
-    cim: "Gyógyító Kristályok",
+    cim: "Támogató kristályok",
     opciok: [
       { cimke: "Malachit", szin: "#a7f3d0", mondat: "A malachit támogat." },
       { cimke: "Ametiszt", szin: "#e9d5ff", mondat: "Az ametiszt támogat." },
@@ -528,11 +528,21 @@ const ADATOK = {
   },
 };
 
+/* Semleges válaszok, hogy ne kelljen mindent egy kész kategóriába sorolni. Ezek a táblák végére kerülnek. */
+const SEMLEGES = [
+  { cimke: "Egyéb", szin: "#e5e7eb" },
+  { cimke: "Több tényező együttesen", rovid: "Több tényező", szin: "#f3f4f6" },
+  { cimke: "Nem egyértelmű", szin: "#e5e7eb" },
+  { cimke: "Jelenleg nem releváns", rovid: "Nem releváns", szin: "#f3f4f6" }
+];
+["erzelmGyoker", "erzelem", "trauma", "lelkiSerules", "kapcsolat", "eredet", "hiedelem", "blokkJelleg", "vedekezes", "szerepek", "szabotazs", "haszon", "fogadalom", "mikroszkop"]
+  .forEach(t => ADATOK[t].opciok.push(...SEMLEGES));
+
 /* Átnevezett címkék (régi: új), hogy a félbehagyott alkalmak is folytathatók legyenek */
 const ATNEVEZESEK = {
   eletterulet: {"Munka/Karrier":"Munka/Hivatás","Spiritualitás":"Lelki út","Szabadidő/Hobbik":"Szabadidő/Kedvtelés","Kreativitás/Alkotás":"Alkotás","Szexualitás/Intimitás":"Szexualitás/Meghittség","Kommunikáció":"Önkifejezés"},
   erzelem: {"Frusztráció":"Feszültség"},
-  trauma: {"Érzelmi manipuláció":"Érzelmi befolyásolás","Természeti katasztrófa":"Természeti csapás","Családi konfliktus":"Családi viszály"},
+  trauma: {"Nincs trauma":"Nincs ilyen esemény","Érzelmi manipuláció":"Érzelmi befolyásolás","Természeti katasztrófa":"Természeti csapás","Családi konfliktus":"Családi viszály"},
   lelkiSerules: {"Állandó kritika":"Állandó bírálat","Fizikai elhanyagolás":"Testi elhanyagolás"},
   kapcsolat: {"Partner/Házastárs":"Társ/Házastárs","Volt partner":"Volt társ","Kolléga":"Munkatárs","Tanár/Mentor":"Tanár/Segítő","Előző generáció/Ősök":"Ősök/Előző nemzedék"},
   eredet: {"Generációs":"Felmenőktől"},
@@ -544,7 +554,7 @@ const ATNEVEZESEK = {
   haszon: {"Kontroll fenntartása":"Irányítás megtartása"},
   mikroszkop: {"Korábbi élet/Karma":"Korábbi élet","Családi/Generációs minta":"Családi/Nemzedéki minta","Mélyebb traumaréteg":"Mélyebb sebzettség","Másik személyiségrész":"Másik énrész","Árnyék aspektus":"Árnyékoldal","Energetikus kötődés":"Energiakötődés","Ősi/Kollektív fájdalom":"Ősi/Közös fájdalom","Spirituális aspektus":"Szellemi réteg","Megoldatlan konfliktus":"Megoldatlan ellentét"},
   eroforras: {"Kreativitás":"Alkotókedv"},
-  szinek: {"Lila (spiritualitás)":"Lila (szellemiség)","Narancs (kreativitás)":"Narancs (alkotókedv)","Türkiz (kommunikáció)":"Türkiz (önkifejezés)"},
+  szinek: {"Zöld (gyógyulás)":"Zöld (megújulás)","Lila (spiritualitás)":"Lila (szellemiség)","Narancs (kreativitás)":"Narancs (alkotókedv)","Türkiz (kommunikáció)":"Türkiz (önkifejezés)"},
   eszkoz: {"Testpásztázás":"Testfigyelés"}
 };
 

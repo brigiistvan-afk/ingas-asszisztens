@@ -374,10 +374,10 @@ const steps = [
     { id: 3, name: 'Életterület', icon: '🌍', diagram: 'eletterulet', question: 'Melyik életterületen jelentkezik ez a blokk?', multiple: true },
     { id: 4, name: 'Érzelmi Gyökér', icon: '🌱', diagram: 'erzelmGyoker', question: 'Mi az érzelmi gyökere ennek a blokknak?', multiple: true },
     { id: 5, name: 'Negatív Érzelem', icon: '💭', diagram: 'erzelem', question: 'Mely negatív érzelem dominál?', multiple: true },
-    { id: 6, name: 'Trauma', icon: '🔍', diagram: 'trauma', question: 'Van-e traumatikus esemény a háttérben?', multiple: true },
-    { id: 7, name: 'Lelki Sérülés', icon: '💔', diagram: 'lelkiSerules', question: 'Milyen lelki sérülés húzódik meg mögötte?', multiple: true },
-    { id: 8, name: 'Kapcsolati Gyökér', icon: '👥', diagram: 'kapcsolat', question: 'Melyik kapcsolathoz köthető ez a blokk?', multiple: true },
-    { id: 9, name: 'Blokk Eredete', icon: '⏳', diagram: 'eredet', question: 'Mikor keletkezett ez a blokk?', multiple: true },
+    { id: 6, name: 'Életesemények', icon: '🔍', diagram: 'trauma', question: 'Van-e olyan életesemény, amelyről a kliens beszélni szeretne?', multiple: true },
+    { id: 7, name: 'Lelki Sérülés', icon: '💔', diagram: 'lelkiSerules', question: 'Milyen sérülés lehet mögötte?', multiple: true },
+    { id: 8, name: 'Kapcsolati Gyökér', icon: '👥', diagram: 'kapcsolat', question: 'Melyik kapcsolatban lehet ez most fontos?', multiple: true },
+    { id: 9, name: 'Blokk Eredete', icon: '⏳', diagram: 'eredet', question: 'Mikor kezdődhetett?', multiple: true },
     { id: 10, name: 'Hiedelmek', icon: '🧠', diagram: 'hiedelem', question: 'Milyen korlátozó hiedelem áll a háttérben?', multiple: true },
     { id: 11, name: 'Testi Érintettség', icon: '🫀', diagram: 'test', question: 'A test mely része érintett?', multiple: true },
     { id: 12, name: 'Csakra', icon: '🌈', diagram: 'csakra', question: 'Melyik csakra érintett?', multiple: true },
@@ -386,14 +386,14 @@ const steps = [
     { id: 15, name: 'Védekezés', icon: '🛡️', diagram: 'vedekezes', question: 'Milyen védekezési mechanizmus működik?', multiple: true },
     { id: 16, name: 'Életszerep', icon: '🎭', diagram: 'szerepek', question: 'Melyik életszerepben jelentkezik ez a blokk?', multiple: true },
     { id: 17, name: 'Szabotázs', icon: '🚫', diagram: 'szabotazs', question: 'Mivel akadályozza önmagát a kliens?', multiple: true },
-    { id: 18, name: 'Másodl. Haszon', icon: '🔐', diagram: 'haszon', question: 'Mi a másodlagos haszna a blokknak?', multiple: true },
+    { id: 18, name: 'Védelmi szerep', icon: '🔐', diagram: 'haszon', question: 'Mit adhatott eddig ez a minta a kliensnek?', multiple: true },
     { id: 19, name: 'Fogadalmak', icon: '🕊️', diagram: 'fogadalom', question: 'Van-e fogadalom vagy eskü a háttérben?', multiple: true },
     { id: 20, name: 'Mikroszkóp', icon: '🔬', diagram: 'mikroszkop', question: 'Van-e mélyebb réteg, amit meg kell vizsgálni?', multiple: true },
     { id: 21, name: 'Készültség', icon: '⚡', diagram: 'igenNem', question: 'Készen áll a kliens az oldásra?' },
     { id: 22, name: 'Oldás', icon: '✨' },
     { id: 23, name: 'Belső Erőforrások', icon: '😊', diagram: 'eroforras', question: 'Melyik belső erőforrás támogatja most a klienst?', multiple: true },
     { id: 24, name: 'Új Hit', icon: '💫', diagram: 'ujHit', question: 'Milyen új hitet szeretne magáévá tenni?', multiple: true },
-    { id: 25, name: 'Színek', icon: '🎨', diagram: 'szinek', question: 'Mely szín támogatja a gyógyulást?', multiple: true },
+    { id: 25, name: 'Színek', icon: '🎨', diagram: 'szinek', question: 'Melyik szín támogatja most a klienst?', multiple: true },
     { id: 26, name: 'Kristályok', icon: '💎', diagram: 'kristaly', question: 'Mely kristály segít az integrációban?', multiple: true },
     { id: 27, name: 'Záró mérés', icon: '📈', diagram: 'szazalek', question: 'Mennyire erős a blokk most? (0-100%)' },
     { id: 28, name: 'Oldó Szövegek', icon: '📖' },
@@ -403,7 +403,7 @@ const steps = [
 // A táblák tartalma az adatok.js fájlból töltődik be
 const diagrams = {};
 Object.keys(ADATOK).forEach(k => {
-    diagrams[k] = { title: ADATOK[k].cim, options: ADATOK[k].opciok.map(o => o.cimke), colors: ADATOK[k].opciok.map(o => o.szin) };
+    diagrams[k] = { title: ADATOK[k].cim, options: ADATOK[k].opciok.map(o => o.cimke), colors: ADATOK[k].opciok.map(o => o.szin), rovid: ADATOK[k].opciok.map(o => o.rovid) };
 });
 
 function init() {
@@ -535,19 +535,31 @@ function elfogadott(kulcs) {
     const i = (sessionData.ismeros || {})[kulcs];
     return FELTARO.includes(+kulcs) && i ? v.filter(x => i.includes(x)) : v;
 }
+function egyebbel(l, k, s = sessionData) { return l.map(x => x === 'Egyéb' && (s.egyeb || {})[k] ? s.egyeb[k] : x).join(', '); }
+// „egyik sem”: a kliens megkérdezve nemet mondott; „–”: csak semleges válasz volt, nem kellett kérdezni
+function ismerosSzoveg(l, k, s = sessionData) {
+    const semleges = SEMLEGES.map(o => o.cimke).filter(x => x !== 'Egyéb');
+    return egyebbel(l, k, s) || (String(s.answers[k] || '').split(', ').every(x => semleges.includes(x)) ? '–' : 'egyik sem');
+}
 function kliensValasz(k) {
     if (!valasz(k)) return '';
-    return FELTARO.includes(+k) && (sessionData.ismeros || {})[k] ? elfogadott(k).join(', ') : valasz(k);
+    return FELTARO.includes(+k) && (sessionData.ismeros || {})[k] ? egyebbel(elfogadott(k), k) : valasz(k);
 }
 
 function ismerosKerdes(stepId, lista, utana) {
     if (!sessionData.ismeros) sessionData.ismeros = {};
     const elozo = sessionData.ismeros[stepId] || [];
-    const nincs = lista.filter(x => x.startsWith('Nincs ')), kerdezni = lista.filter(x => !nincs.includes(x));
+    // a semleges válaszokról nincs mit megerősíteni; az „Egyéb”-hez a kliens szavai írhatók be
+    const semleges = SEMLEGES.map(o => o.cimke).filter(x => x !== 'Egyéb');
+    const nincs = lista.filter(x => x.startsWith('Nincs ')), kerdezni = lista.filter(x => !nincs.includes(x) && !semleges.includes(x));
     sessionData.ismeros[stepId] = nincs; // amíg a kliens nem erősíti meg, nem kerül a szövegbe
     if (!kerdezni.length) { utana(); return; }
     const trauma = stepId === 6;
-    const kesz = l => { sessionData.ismeros[stepId] = nincs.concat(l); tarBezar(); utana(); };
+    const kesz = l => {
+        const mezo = document.getElementById('egyebSzoveg');
+        if (mezo) (sessionData.egyeb = sessionData.egyeb || {})[stepId] = l.includes('Egyéb') ? mezo.value.trim() : '';
+        sessionData.ismeros[stepId] = nincs.concat(l); tarBezar(); utana();
+    };
     const egy = kerdezni.length === 1;
     tarAblak(`<h3>${trauma ? '🤍 Beszélt erről a kliens?' : '💬 Ez ismerős neked?'}</h3>
         <div class="info-box ${trauma ? 'yellow' : 'purple'}" style="margin-top:16px">${trauma
@@ -555,9 +567,14 @@ function ismerosKerdes(stepId, lista, utana) {
             : 'Kérdezd meg a klienst. Az inga jelzése csak kérdés, a választ ő tudja.'}</div>
         ${egy ? `<div class="answer-display"><div class="answer-value"><strong>${esc(kerdezni[0])}</strong></div></div>`
               : `<p>Jelöld meg, ${trauma ? 'amit ő maga hozott szóba' : 'ami ismerős neki'}:</p><div class="diagram-grid">${kerdezni.map((x, i) => `<button class="diagram-button${elozo.includes(x) ? ' selected' : ''}" data-i="${i}" aria-pressed="${elozo.includes(x)}">${esc(x)}</button>`).join('')}</div>`}
+        ${kerdezni.includes('Egyéb') ? `<label for="egyebSzoveg" style="display:block;margin-top:16px">Egyéb – a kliens saját szavaival:</label><textarea id="egyebSzoveg" class="feladat" rows="2">${esc((sessionData.egyeb || {})[stepId])}</textarea>` : ''}
+        ${stepId === 8 ? '<p style="margin-top:12px"><small>Ne vonjatok le ebből következtetést a családtagokról.</small></p>' : ''}
         <button class="btn btn-purple" id="ismerosIgen" style="margin-top:16px">${egy ? (trauma ? '✅ Igen, szóba hozta' : '✅ Igen, ismerős') : '✅ A megjelöltek kerüljenek a szövegbe'}</button>
         <button class="btn btn-secondary" id="ismerosNem">${egy ? (trauma ? 'Nem beszélt róla' : 'Nem ismerős') : (trauma ? 'Egyikről sem beszélt' : 'Egyik sem ismerős')}</button>`);
     document.querySelectorAll('#tarContent .diagram-button').forEach(g => g.onclick = () => g.setAttribute('aria-pressed', g.classList.toggle('selected')));
+    // aki beír valamit, annak az „Egyéb” magától megjelölődik, így a beírt szöveg nem vész el
+    const mezo = document.getElementById('egyebSzoveg'), egyebGomb = document.querySelector(`#tarContent .diagram-button[data-i="${kerdezni.indexOf('Egyéb')}"]`);
+    if (mezo && egyebGomb) mezo.oninput = () => { if (mezo.value.trim()) { egyebGomb.classList.add('selected'); egyebGomb.setAttribute('aria-pressed', 'true'); } };
     document.getElementById('ismerosIgen').onclick = () => {
         if (egy) { kesz(kerdezni); return; }
         const l = [...document.querySelectorAll('#tarContent .diagram-button.selected')].map(g => kerdezni[+g.dataset.i]);
@@ -732,7 +749,7 @@ function renderDiagramStep(step) {
             <div class="answer-display">
                 <div class="answer-label">💫 Jelenlegi válasz:</div>
                 <div class="answer-value">${sessionData.answers[step.id]}</div>
-                ${FELTARO.includes(step.id) && (sessionData.ismeros || {})[step.id] ? `<div class="answer-value"><small>${step.id === 6 ? 'A kliens beszélt róla' : 'A kliensnek ismerős'}: ${esc(elfogadott(step.id).join(', ') || '–')}</small></div>` : ''}
+                ${FELTARO.includes(step.id) && (sessionData.ismeros || {})[step.id] ? `<div class="answer-value"><small>${step.id === 6 ? 'A kliens beszélt róla' : 'A kliensnek ismerős'}: ${esc(ismerosSzoveg(elfogadott(step.id), step.id))}</small></div>` : ''}
             </div>
         `;
     }
@@ -848,6 +865,7 @@ function skipStep() {
     sessionData.answers[currentStep] = 'Kihagyva';
     delete sessionData.valasztasok[currentStep];
     if (sessionData.ismeros) delete sessionData.ismeros[currentStep];
+    if (sessionData.egyeb) delete sessionData.egyeb[currentStep];
     if (currentStep === 24) delete sessionData.valasztasok.ujValasztas;
     if (currentStep === 2) sessionData.measurements.initial = null;
     if (currentStep === 27) sessionData.measurements.final = null;
@@ -871,7 +889,7 @@ function buildWheel(diagram, buttons) {
         const path = n === 1 ? `M ${cx} ${cy-R} A ${R} ${R} 0 1 1 ${cx-0.01} ${cy-R} Z` : `M ${cx} ${cy} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
         let deg = am * 180 / Math.PI; let rot = deg; if (deg > 90 && deg < 270) rot = deg + 180;
         const lr = R * 0.6, lx = cx + lr * Math.cos(am), ly = cy + lr * Math.sin(am);
-        const label = diagram.kulcsszavak ? diagram.kulcsszavak[i] : String(diagram.options[i]).split('/')[0];
+        const label = diagram.kulcsszavak ? diagram.kulcsszavak[i] : (diagram.rovid && diagram.rovid[i]) || String(diagram.options[i]).split('/')[0];
         const short = label.length > 14 ? label.slice(0, 13) + '…' : label;
         g += `<path class="wheel-seg" data-i="${i}" d="${path}" fill="${col}"><title>${String(diagram.options[i]).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</title></path>`;
         g += `<text class="wheel-label" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${rot.toFixed(1)})">${short.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;
@@ -1016,7 +1034,7 @@ function resetSession() {
 }
 
 // ===== IBAR 2.0 bővítés =====
-const CLIENT_LABELS = {3:'Az életterület',4:'Az érzelmi gyökér',5:'Az érzés, ami most terhel',6:'Ami történt',7:'Ami megsérült',8:'Kihez kötődik',9:'Mikor kezdődött',10:'A régi hit',11:'Ahol a testedben érzed',12:'Az érintett energiaközpont',13:'A blokk jellege',15:'Ahogy eddig védted magad',16:'Az életszerep',17:'Ami visszatartott',18:'Amit a minta eddig adott',19:'A régi fogadalom',20:'Mélyebb réteg',23:'A belső erőforrásod',24:'Az új hited',25:'A gyógyító szín',26:'A gyógyító kristály'};
+const CLIENT_LABELS = {3:'Az életterület',4:'Az érzelmi gyökér',5:'Az érzés, ami most terhel',6:'Ami történt',7:'Ami megsérült',8:'Kihez kötődik',9:'Mikor kezdődött',10:'A régi hit',11:'Ahol a testedben érzed',12:'Az érintett energiaközpont',13:'A blokk jellege',15:'Ahogy eddig védted magad',16:'Az életszerep',17:'Ami visszatartott',18:'Amit a minta eddig adott',19:'A régi fogadalom',20:'Mélyebb réteg',23:'A belső erőforrásod',24:'Az új hited',25:'A támogató szín',26:'A támogató kristály'};
 const CLIENT_DEFAULT_OFF = [6,7,8,18,20];
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function valasz(k){const v=sessionData.answers[k];return v&&v!=='Kihagyva'?v:'';}
@@ -1263,7 +1281,7 @@ function renderTexts(){
       ${(kerdesek.length?'<p style="margin:6px 0">Ezeket a kérdéseket kapja meg a kliens:</p>':'')+kerdesek.map((k,i)=>`<div class="kerdes-sor"><span>${i+1}. ${esc(k)}</span><button aria-label="Kérdés törlése: ${esc(k)}" title="Törlés" onclick="kerdesTorol(${i})">✖</button></div>`).join('')||'<br><small>Ha nem választasz, a klienspéldányba az eddigi három állandó kérdés kerül.</small>'}
       ${ajanlasBlokk(kerdesek)}
       <button class="btn btn-purple" style="margin-top:14px" onclick="openKerdesek()">❓ Lehetőségnyitó kérdések táblája (mind a 120)</button></div>
-    <div class="info-box blue"><strong>Mi kerüljön a klienspéldányba?</strong><br><br>${rows||'Nincs még rögzített válasz.'}<br><small>Csak az szerepel itt, ami a kliensnek is ismerős. A 6., 7., 8. lépés, a mélyebb réteg és a minta haszna alapból ki van kapcsolva.</small></div>
+    <div class="info-box blue"><strong>Mi kerüljön a klienspéldányba?</strong><br><br>${rows||'Nincs még rögzített válasz.'}<br><small>Csak az szerepel itt, ami a kliensnek is ismerős. A 6., 7., 8. lépés, a mélyebb réteg és a minta védelmi szerepe alapból ki van kapcsolva.</small></div>
     <div class="info-box blue"><strong>Kezelői megjegyzés (csak a kezelői lapra kerül)</strong><br>
       <textarea style="width:100%;min-height:90px;padding:10px;margin-top:6px" oninput="sessionData.extra.note=this.value">${esc(e.note)}</textarea></div>
     <div class="info-box purple"><label><input type="checkbox" ${e.reviewed?'checked':''} onchange="sessionData.extra.reviewed=this.checked"> <strong>Átnéztem és igazítottam a szövegeket. A kliens minden mondatot el tud fogadni.</strong></label></div>
@@ -1317,7 +1335,7 @@ function downloadPractitioner(){
   ensureExtra();
   const e=sessionData.extra,m=sessionData.measurements,t=sessionData.temValues,s=sessionStamp();
   let rows='';
-  Object.keys(sessionData.answers).forEach(k=>{const st=steps[k],v=sessionData.answers[k];if(st&&v&&v!=='Kihagyva')rows+=`<tr><th>${esc(st.name)}</th><td>${esc(v)}</td><td>${FELTARO.includes(+k)&&(sessionData.ismeros||{})[k]?esc(elfogadott(k).join(', ')||'egyik sem'):'–'}</td><td>${kliensValasz(k)&&sessionData.clientInclude&&sessionData.clientInclude[k]?'igen':'–'}</td></tr>`;});
+  Object.keys(sessionData.answers).forEach(k=>{const st=steps[k],v=sessionData.answers[k];if(st&&v&&v!=='Kihagyva')rows+=`<tr><th>${esc(st.name)}</th><td>${esc(v)}</td><td>${FELTARO.includes(+k)&&(sessionData.ismeros||{})[k]?esc(ismerosSzoveg(elfogadott(k),k)):'–'}</td><td>${kliensValasz(k)&&sessionData.clientInclude&&sessionData.clientInclude[k]?'igen':'–'}</td></tr>`;});
   const i=pct(m.initial),f=pct(m.final);
   const bz=sessionData.biztonsag;
   const body=`<h1>IBAR 2.0 – Kezelői dokumentáció (bizalmas)</h1><p>Azonosító: ${esc(sessionData.clientName||'–')} · Dátum: ${s.date}</p>
@@ -1510,7 +1528,7 @@ function alkalomMutat(id) {
     tarAblak(`<h3>${esc(d.clientName)} · ${datumHu(a.datum)}</h3>
         <div class="info-box green" style="margin-top:16px">A kliens saját értékelése (0–10): <strong>${sajatSzoveg(d.measurements)}</strong><br>Kezdeti mérés (inga): <strong>${esc(d.measurements.initial || '–')}</strong><br>Záró mérés (inga): <strong>${esc(d.measurements.final || '–')}</strong><br>TEM: testi ${+t.Testi}% · érzelmi ${+t.Erzelmi}% · mentális ${+t.Mentalis}%</div>
         ${sor('Kezelői megjegyzés', e.note)}
-        ${steps.filter(s => ![1, 2, 14, 21, 27].includes(s.id) && d.answers[s.id] !== 'Kihagyva').map(s => sor(s.name, d.answers[s.id] && d.answers[s.id] + (FELTARO.includes(s.id) && (d.ismeros || {})[s.id] ? `\n(${s.id === 6 ? 'a kliens beszélt róla' : 'a kliensnek ismerős'}: ${d.ismeros[s.id].join(', ') || 'egyik sem'})` : ''))).join('')}
+        ${steps.filter(s => ![1, 2, 14, 21, 27].includes(s.id) && d.answers[s.id] !== 'Kihagyva').map(s => sor(s.name, d.answers[s.id] && d.answers[s.id] + (FELTARO.includes(s.id) && (d.ismeros || {})[s.id] ? `\n(${s.id === 6 ? 'a kliens beszélt róla' : 'a kliensnek ismerős'}: ${ismerosSzoveg(d.ismeros[s.id], s.id, d)})` : ''))).join('')}
         ${sor('Szükséglet', e.need)}${sor('Erőforrás', e.resource)}${sor('Kis lépés', e.smallStep)}${sor('A kliens saját gondolata', e.szemelyes)}${sor('Megerősített összefüggések', OSSZEFUGGESEK.filter(o => (d.osszefugg || {})[o.id]).map(o => o.mondat).join('\n'))}
         ${sor('Önelfogadás', (v.onelfogadas || []).join(', '))}${sor('Új választások', (v.ujValasztas || []).join(', '))}
         ${sor('Pozitív gondolat', e.thought)}${sor('Otthoni feladatok', [e.task1, e.task2, e.task3].filter(Boolean).join('\n'))}
