@@ -284,6 +284,8 @@
         .diagram-button.selected { background: #9333ea !important; color: white; }
         .diagram-grid.lista { grid-template-columns: 1fr; }
         .diagram-grid.lista .diagram-button { text-align: left; padding: 12px; font-size: 0.95rem; }
+        .kulcsszo { display: block; font-weight: 800; margin-bottom: 2px; }
+        .diagram-grid.lista .diagram-button { font-weight: 500; }
         input[type="password"] { width: 100%; padding: 12px; border: 2px solid #d8b4fe; border-radius: 8px; font-size: 1rem; font-family: inherit; margin: 6px 0; }
         .alkalom { background: #f9fafb; padding: 12px; border-radius: 8px; margin: 8px 0; text-align: left; overflow-wrap: anywhere; }
         .btn-kicsi { padding: 10px 14px; font-size: 0.9rem; min-height: 44px; }
@@ -659,15 +661,16 @@ function openKerdesek() {
     const temak = { title: 'Lehetőségnyitó kérdések', options: KERDESEK.map(t => t.tema), colors: KERDESEK.map(t => t.szin) };
     openDiagram(temak, 'Melyik témából kapjon kérdést a kliens?', (tema) => {
         const t = KERDESEK.find(x => x.tema === tema);
+        const kerdesek = t.kerdesek.map(k => k.kerdes);
         const eddig = sessionData.valasztasok.kerdesek || [];
-        const mas = eddig.filter(k => !t.kerdesek.includes(k));
+        const mas = eddig.filter(k => !kerdesek.includes(k));
         if (mas.length >= 3) { alert('Már 3 kérdést választottál. Előbb vegyél ki egyet a listából.'); return; }
         const szinek = KERDESEK.map(x => x.szin);
-        openDiagram({ title: tema, options: t.kerdesek, colors: t.kerdesek.map((k, i) => szinek[i % szinek.length]), szamozott: true },
+        openDiagram({ title: tema, options: kerdesek, colors: kerdesek.map((k, i) => szinek[i % szinek.length]), kulcsszavak: t.kerdesek.map(k => k.kulcsszo) },
             'Melyik kérdés segíti a klienst? (Összesen legfeljebb 3)', (szoveg, lista) => {
                 sessionData.valasztasok.kerdesek = mas.concat(lista);
                 loadStep(28);
-            }, true, { elozo: eddig.filter(k => t.kerdesek.includes(k)), uresIs: true, max: 3 - mas.length });
+            }, true, { elozo: eddig.filter(k => kerdesek.includes(k)), uresIs: true, max: 3 - mas.length });
     });
 }
 
@@ -702,7 +705,7 @@ function buildWheel(diagram, buttons) {
         const path = n === 1 ? `M ${cx} ${cy-R} A ${R} ${R} 0 1 1 ${cx-0.01} ${cy-R} Z` : `M ${cx} ${cy} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
         let deg = am * 180 / Math.PI; let rot = deg; if (deg > 90 && deg < 270) rot = deg + 180;
         const lr = R * 0.6, lx = cx + lr * Math.cos(am), ly = cy + lr * Math.sin(am);
-        const label = diagram.szamozott ? String(i + 1) : String(diagram.options[i]).split('/')[0];
+        const label = diagram.kulcsszavak ? diagram.kulcsszavak[i] : String(diagram.options[i]).split('/')[0];
         const short = label.length > 14 ? label.slice(0, 13) + '…' : label;
         g += `<path class="wheel-seg" data-i="${i}" d="${path}" fill="${col}"><title>${String(diagram.options[i]).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</title></path>`;
         g += `<text class="wheel-label" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${rot.toFixed(1)})">${short.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;
@@ -732,13 +735,14 @@ function openDiagram(diagramKey, question, callback, multiple = false, opciok = 
     
     selectedOptions = (opciok.elozo || []).filter(o => diagram.options.includes(o));
     const content = document.getElementById('diagramContent');
-    content.innerHTML = `<div class="diagram-grid${diagram.szamozott ? ' lista' : ''}" id="diagramGrid"></div>`;
+    content.innerHTML = `<div class="diagram-grid${diagram.kulcsszavak ? ' lista' : ''}" id="diagramGrid"></div>`;
     
     const grid = document.getElementById('diagramGrid');
     diagram.options.forEach((option, index) => {
         const btn = document.createElement('button');
         btn.className = 'diagram-button' + (selectedOptions.includes(option) ? ' selected' : '');
-        btn.textContent = (diagram.szamozott ? (index + 1) + '. ' : '') + String(option).replace(/\//g, '/\u200b');
+        btn.textContent = String(option).replace(/\//g, '/\u200b');
+        if (diagram.kulcsszavak) btn.innerHTML = `<span class="kulcsszo">${esc(diagram.kulcsszavak[index])}</span>${esc(option)}`;
         btn.style.backgroundColor = diagram.colors[index] || '#faf5ff';
         btn.onclick = () => selectOption(btn, option, multiple, callback, opciok.max);
         grid.appendChild(btn);
