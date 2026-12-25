@@ -592,6 +592,17 @@ function sajatErtekeles(mezo, utana) {
         'Kérdezd meg a klienst: 0 és 10 között mennyire terhel ez most? (0 = egyáltalán nem, 10 = nagyon)',
         ertek => { sessionData.measurements[mezo] = parseInt(ertek); utana(); });
 }
+// A kliens értékelése után jön az inga: külön cím jelzi, és egy dupla koppintás nem rögzíthet véletlenül százalékot
+function ingasMeresJelzes() {
+    document.getElementById('diagramTitle').textContent = '📊 Most az inga mér (0–100%)';
+    const c = document.getElementById('diagramContent');
+    c.style.pointerEvents = 'none';
+    setTimeout(() => { c.style.pointerEvents = ''; }, 500);
+}
+function sajatUjra(stepId) {
+    const mezo = { 2: 'sajatKezdo', 27: 'sajatZaro' }[stepId], ingas = { 2: 'initial', 27: 'final' }[stepId];
+    sajatErtekeles(mezo, () => { loadStep(stepId, false); if (!sessionData.measurements[ingas]) openStepDiagram(stepId); });
+}
 function sajatSzoveg(m) { return `${vanErtek(m.sajatKezdo) ? m.sajatKezdo : '–'} → ${vanErtek(m.sajatZaro) ? m.sajatZaro : '–'}`; }
 
 function renderTuning() {
@@ -704,6 +715,7 @@ function zaroMeres() {
         sessionData.answers[27] = answer;
         showFinalResults();
     });
+    ingasMeresJelzes();
 }
 
 function showFinalResults() {
@@ -747,7 +759,7 @@ function renderDiagramStep(step) {
     if (sessionData.answers[step.id] && sessionData.answers[step.id] !== 'Kihagyva') {
         card.innerHTML += `
             <div class="answer-display">
-                <div class="answer-label">💫 Jelenlegi válasz:</div>
+                <div class="answer-label">💫 ${[2, 27].includes(step.id) ? 'Ingás mérés' : 'Jelenlegi válasz'}:</div>
                 <div class="answer-value">${sessionData.answers[step.id]}</div>
                 ${FELTARO.includes(step.id) && (sessionData.ismeros || {})[step.id] ? `<div class="answer-value"><small>${step.id === 6 ? 'A kliens beszélt róla' : 'A kliensnek ismerős'}: ${esc(ismerosSzoveg(elfogadott(step.id), step.id))}</small></div>` : ''}
             </div>
@@ -757,12 +769,12 @@ function renderDiagramStep(step) {
     if (sajat) {
         card.innerHTML += `
             ${vanErtek(sessionData.measurements[sajat]) ? `<div class="answer-display"><div class="answer-label">💬 A kliens saját értékelése:</div><div class="answer-value">${sessionData.measurements[sajat]} / 10</div></div>` : ''}
-            <button class="btn btn-purple" style="margin-bottom:16px" onclick="sajatErtekeles('${sajat}', () => loadStep(${step.id}, false))">💬 A kliens saját értékelése (0–10)</button>`;
+            <button class="btn btn-purple" style="margin-bottom:16px" onclick="sajatUjra(${step.id})">💬 ${vanErtek(sessionData.measurements[sajat]) ? 'Saját értékelés módosítása' : 'A kliens saját értékelése (0–10)'}</button>`;
     }
     
     card.innerHTML += `
         <div class="question-box">${step.question}</div>
-        <button class="btn btn-primary" onclick="openStepDiagram(${step.id})">📊 Diagram megnyitása</button>
+        <button class="btn btn-primary" onclick="openStepDiagram(${step.id})">📊 ${sajat ? 'Ingás mérés (0–100%)' : 'Diagram megnyitása'}</button>
         <button class="btn btn-skip" onclick="skipStep()">⏭️ Lépés kihagyása</button>
     `;
 }
@@ -803,6 +815,7 @@ function openStepDiagram(stepId) {
             nextStep();
         }
     }, step.multiple, { elozo: sessionData.valasztasok[stepId] });
+    if (sajat) ingasMeresJelzes();
 }
 
 function renderUjValasztas() {
