@@ -872,23 +872,39 @@ function ensureExtra(){
 function kisKezdo(s){s=String(s).trim();return s.charAt(0).toLocaleLowerCase('hu')+s.slice(1);}
 // Összetartozó mondatok egymás alatt, a részek között üres sor: ott van a lélegzetvételnyi szünet
 function szovegEpit(reszek){return reszek.map(r=>r.filter(Boolean).join('\n')).filter(Boolean).join('\n\n');}
+// Az azonos szerkezetű mondatokat egy mondattá fűzi („Érzem magamban a haragot és a félelmet.”).
+// Ami nem illik a mintára (például mert átírták az adatfájlban), az külön mondat marad.
+function felsorol(l){return l.length<2?l.join(''):l.slice(0,-1).join(', ')+' és '+l[l.length-1];}
+function hogyFelsorol(l){return l.length<2?l.join(''):l.slice(0,-1).join(', hogy ')+', és hogy '+l[l.length-1];}
+function osszevon(lista,minta,epit,egyutt){
+  const reszek=[],kulon=[],ki=[];
+  lista.forEach(m=>{const t=m.match(minta);if(t)reszek.push(t[1]);else kulon.push(m);});
+  for(let i=0;i<reszek.length;i+=egyutt) ki.push(epit(reszek.slice(i,i+egyutt)));
+  return ki.concat(kulon);
+}
 function generateReleasingText(){
   ensureExtra();
   const e=sessionData.extra;
   const erzes=mondatok('erzelem',5).length?mondatok('erzelem',5):mondatok('erzelmGyoker',4);
-  const kapcsolat=mondatok('kapcsolat',8);
+  const haszon=mondatok('haszon',18), kapcsolat=mondatok('kapcsolat',8);
+  let elfogad=osszevon(mondatok('onelfogadas','onelfogadas'),/^Elfogadom, hogy ([^,]+)\.$/,l=>'Elfogadom, hogy '+hogyFelsorol(l)+'.',2);
+  elfogad=osszevon(elfogad,/^Elfogadom ([^,]+)\.$/,l=>'Elfogadom '+felsorol(l)+'.',3);
   sessionData.releasingTexts=szovegEpit([
-    ['Itt vagyok. A testem biztonságban van.','Lassan be- és kilélegzem.'],
-    mondatok('test',11),
-    mondatok('eletterulet',3),
-    [...erzes, erzes.length>1?'Köszönöm mindegyiknek.':erzes.length?'Köszönöm neki.':''],
-    [...mondatok('haszon',18), valasz(15)?'A régi védekezésem most megpihenhet.':''],
-    [...kapcsolat, kapcsolat.length?'Ami az enyém, azt viszem tovább.':''],
-    mondatok('hiedelem',10),
-    mondatok('fogadalom',19),
+    ['Itt vagyok. A testem biztonságban van.','Lassan be- és kilélegzem.',
+      ...osszevon(mondatok('test',11),/^((?:(?! és ).)+) ellazul\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' ellazul.',3)],
+    elfogad,
     e.need?['Amire most szükségem van: '+endDot(kisKezdo(e.need)),'Helyet adok neki magamban.']:[],
-    mondatok('onelfogadas','onelfogadas'),
-    ['A régit a helyén hagyom.','Megengedem magamnak a változást.','Kilélegzem, és könnyebb lesz.']
+    [...osszevon(erzes,/^Érzem magamban (.+)\.$/,l=>'Érzem magamban '+felsorol(l)+'.',3),
+      ...osszevon(mondatok('eletterulet',3),/^Ezt (.+) tapasztaltam\.$/,l=>'Ezt '+felsorol(l)+' tapasztaltam.',3),
+      erzes.length>1?'Köszönöm, hogy jeleztek nekem.':erzes.length?'Köszönöm, hogy jelzett nekem.':''],
+    [valasz(15)?'Eddig úgy védtem magam, ahogy tudtam.':'',
+      ...osszevon(haszon,/^Ez a minta eddig (.+) adott nekem\.$/,l=>'Ez a minta eddig '+felsorol(l)+' adott nekem.',3),
+      haszon.length?'Mostantól új módon gondoskodom magamról.':''],
+    [...osszevon(kapcsolat,/^Visszaadom (.+), ami az övék?\.$/,l=>'Visszaadom '+felsorol(l)+', ami az '+(l.length>1||l[0]==='az őseimnek'?'övék':'övé')+'.',3),
+      kapcsolat.length?'Ami az enyém, azt viszem tovább.':''],
+    osszevon(mondatok('hiedelem',10),/^Leteszem azt a régi hitet, hogy (.+)\.$/,l=>'Leteszem azt a régi hitet, hogy '+hogyFelsorol(l)+'.',2),
+    osszevon(mondatok('fogadalom',19),/^Elengedem azt a régi fogadalmat, hogy (.+)\.$/,l=>'Elengedem azt a régi fogadalmat, hogy '+hogyFelsorol(l)+'.',2),
+    ['A régit a helyén hagyom.','Megengedem magamnak a változást.','Kilélegzem, és továbblépek.']
   ]);
   sessionData.oldoKezi=false;
 }
@@ -899,9 +915,10 @@ function generateIntegratingText(){
     ['Itt vagyok, a jelenben.','Érzem a talpamat a talajon.'],
     mondatok('ujHit',24),
     [...mondatok('eroforras',23), e.resource?'Ami már megvan bennem: '+endDot(kisKezdo(e.resource)):'', e.resource?'Erre támaszkodom.':''],
-    mondatok('ujValasztas','ujValasztas'),
-    [...mondatok('eletterulet',3,'mondat2'), e.smallStep?'Az első kis lépésem: '+endDot(kisKezdo(e.smallStep)):''],
-    [...mondatok('szinek',25), ...mondatok('kristaly',26)],
+    osszevon(mondatok('ujValasztas','ujValasztas'),/^Azt választom, hogy (.+)\.$/,l=>'Azt választom, hogy '+hogyFelsorol(l)+'.',2),
+    [...osszevon(mondatok('eletterulet',3,'mondat2'),/^Kis lépést teszek (.+)\.$/,l=>'Kis lépést teszek '+felsorol(l)+'.',3), e.smallStep?'Az első kis lépésem: '+endDot(kisKezdo(e.smallStep)):''],
+    [...osszevon(mondatok('szinek',25),/^(.+) fény vesz körül\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' fény vesz körül.',3),
+      ...osszevon(mondatok('kristaly',26),/^(.+) támogat\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' támogat.',3)],
     ['Ez az új már az enyém.','Minden lélegzettel természetesebb.','Biztonságban vagyok, és nyitott vagyok az új lehetőségekre.']
   ]);
   sessionData.integraloKezi=false;
@@ -937,13 +954,13 @@ function renderRelease(){
   const card=document.getElementById('contentCard');
   const e=sessionData.extra;
   card.innerHTML+=`
-    <div class="info-box blue"><strong>Szükségletek és belső erőforrások</strong> (a kliens saját szavaival, állító formában)<br><br>
+    ${kiegeszitoGomb('onelfogadas','💗 Önelfogadás tábla','openOnelfogadas()')}
+    <div class="info-box blue" style="margin-top:24px"><strong>Szükségletek és belső erőforrások</strong> (a kliens saját szavaival, állító formában)<br><br>
       <label>Amire most szüksége van (pl. biztonság, nyugalom):</label><input type="text" id="x_need" value="${esc(e.need)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.need=this.value">
       <label>Ami már megvan benne (erőforrás):</label><input type="text" id="x_res" value="${esc(e.resource)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.resource=this.value">
       <label>Egy kis lépés, ami most elég:</label><input type="text" id="x_step" value="${esc(e.smallStep)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.smallStep=this.value">
     </div>
-    ${kiegeszitoGomb('onelfogadas','💗 Önelfogadás tábla','openOnelfogadas()')}
-    <div class="info-box green" style="margin-top:24px">✨ Az oldás neuroplaszticitással történik. Az ingával csak a felszínre hozott rétegeket követjük. Olvasd fel a szöveget lassan, mondatonként megállva. Az üres soroknál várjatok egy teljes be- és kilégzést.</div>
+    <div class="info-box green">✨ Az oldás neuroplaszticitással történik. Az ingával csak a felszínre hozott rétegeket követjük. Olvasd fel a szöveget lassan, mondatonként megállva. Az üres soroknál várjatok egy teljes be- és kilégzést.</div>
     <div class="generated-text" id="releasePreview"></div>
     <button class="btn btn-primary" onclick="ujraGeneral('oldo')">🔄 Szöveg frissítése a megadott adatokkal</button>
     <button class="btn btn-purple" onclick="nextStep()">Oldás befejezve ✨</button>`;
