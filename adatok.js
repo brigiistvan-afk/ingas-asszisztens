@@ -531,9 +531,8 @@ const ADATOK = {
 /* Semleges válaszok, hogy ne kelljen mindent egy kész kategóriába sorolni. Ezek a táblák végére kerülnek. */
 const SEMLEGES = [
   { cimke: "Egyéb", szin: "#e5e7eb" },
-  { cimke: "Több tényező együttesen", rovid: "Több tényező", szin: "#f3f4f6" },
-  { cimke: "Nem egyértelmű", szin: "#e5e7eb" },
-  { cimke: "Jelenleg nem releváns", rovid: "Nem releváns", szin: "#f3f4f6" }
+  { cimke: "Nem egyértelmű", szin: "#f3f4f6" },
+  { cimke: "Jelenleg nem releváns", rovid: "Nem releváns", szin: "#e5e7eb" }
 ];
 ["erzelmGyoker", "erzelem", "trauma", "lelkiSerules", "kapcsolat", "eredet", "hiedelem", "blokkJelleg", "vedekezes", "szerepek", "szabotazs", "haszon", "fogadalom", "mikroszkop"]
   .forEach(t => ADATOK[t].opciok.push(...SEMLEGES));
