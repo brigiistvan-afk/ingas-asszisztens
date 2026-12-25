@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingás Blokkoldó Asszisztens</title>
+    <meta name="theme-color" content="#9333ea">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="ikon-192.png">
+    <link rel="apple-touch-icon" href="ikon-192.png">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #fce7f3 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .header { text-align: center; }
+        .header h1 { font-size: 2rem; color: #9333ea; margin-bottom: 8px; }
+        .header p { color: #6b7280; font-size: 0.875rem; }
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background: #e5e7eb;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #9333ea, #ec4899);
+            transition: width 0.5s ease;
+        }
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+            gap: 4px;
+            margin-top: 16px;
+        }
+        .step-icon {
+            text-align: center;
+            font-size: 1.25rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            padding: 8px 4px;
+            border-radius: 8px;
+        }
+        .step-icon.active { 
+            color: #9333ea; 
+            font-weight: bold; 
+            transform: scale(1.2); 
+            background: #f3e8ff;
+        }
+        .step-icon.completed { color: #10b981; }
+        .step-icon.pending { color: #9ca3af; }
+        .content-card h2 {
+            font-size: 1.5rem;
+            color: #1f2937;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .info-box { padding: 16px; border-radius: 8px; margin-bottom: 24px; }
+        .info-box.blue { background: #eff6ff; border-left: 4px solid #3b82f6; color: #1e40af; }
+        .info-box.purple { background: #faf5ff; border-left: 4px solid #a855f7; color: #6b21a8; }
+        .info-box.yellow { background: #fefce8; border: 1px solid #fde047; color: #854d0e; }
+        .info-box.green { background: #f0fdf4; border: 1px solid #86efac; color: #15803d; }
+        .question-box {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            color: #92400e;
+        }
+        .btn {
+            width: 100%;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-purple { background: #9333ea; color: white; }
+        .btn-purple:hover { background: #7e22ce; }
+        .btn-secondary { background: #d1d5db; color: #374151; }
+        .btn-secondary:hover { background: #9ca3af; }
+        .btn-download { background: #8b5cf6; color: white; margin-top: 12px; }
+        .btn-download:hover { background: #7c3aed; }
+        .btn-skip { background: #fbbf24; color: #78350f; }
+        .btn-skip:hover { background: #f59e0b; }
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .diagram-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .diagram-button {
+            background: #faf5ff;
+            border: 2px solid #d8b4fe;
+            color: #6b21a8;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        .diagram-button:hover { background: #f3e8ff; transform: translateY(-2px); }
+        .diagram-button.selected { 
+            background: #9333ea; 
+            color: white; 
+            border-color: #7e22ce;
+        }
+        .answer-display {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 8px 0;
+            text-align: left;
+        }
+        .answer-label {
+            font-weight: 600;
+            color: #6b21a8;
+            margin-bottom: 4px;
+        }
+        .answer-value {
+            color: #1f2937;
+        }
+        .slider-container {
+            margin: 24px 0;
+        }
+        .slider-group {
+            margin-bottom: 24px;
+        }
+        .slider-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #6b21a8;
+            font-size: 1.1rem;
+        }
+        .slider-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .slider {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            background: #e5e7eb;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #9333ea;
+            cursor: pointer;
+        }
+        .slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #9333ea;
+            cursor: pointer;
+            border: none;
+        }
+        .slider-value {
+            min-width: 50px;
+            font-weight: bold;
+            color: #9333ea;
+            font-size: 1.2rem;
+        }
+        .generated-text {
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            text-align: left;
+            min-height: 200px;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #d8b4fe;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        .summary-section {
+            margin-top: 24px;
+        }
+        .summary-section h3 {
+            color: #7e22ce;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.5rem; }
+            .btn-grid { grid-template-columns: 1fr; }
+            .steps-grid { grid-template-columns: repeat(auto-fit, minmax(35px, 1fr)); }
+        }
+    
+        /* telefonbarát diagram-ablak */
+        .modal.active { align-items: flex-start; }
+        .modal-content { margin: 0 auto; max-height: 88vh; max-height: 88dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 24px; box-sizing: border-box; }
+        .diagram-grid { grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); }
+        .diagram-button { white-space: normal !important; overflow-wrap: break-word; min-height: 48px; line-height: 1.3; font-size: 0.95rem; }
+        @media (max-width: 600px) {
+            .modal { padding: 10px; }
+            .modal-content { padding: 16px; }
+            .diagram-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .diagram-button { font-size: 0.85rem; padding: 10px 6px; }
+        }
+
+        /* kördiagram */
+        .wheel-wrap { text-align: center; margin: 8px 0 16px; }
+        .wheel-wrap svg { width: 100%; max-width: 440px; height: auto; touch-action: manipulation; }
+        .wheel-seg { cursor: pointer; stroke: #fff; stroke-width: 2; transition: opacity .15s; }
+        .wheel-seg:hover { opacity: .8; }
+        .wheel-seg.selected { stroke: #7e22ce; stroke-width: 5; }
+        .wheel-label { pointer-events: none; font-family: Arial, sans-serif; font-weight: 700; fill: #3b0764; }
+
+        /* bővítés: kijelölés, kérdéslista, mentés */
+        .diagram-button.selected { background: #9333ea !important; color: white; }
+        .diagram-grid.lista { grid-template-columns: 1fr; }
+        .diagram-grid.lista .diagram-button { text-align: left; padding: 12px; font-size: 0.95rem; }
+        input[type="password"] { width: 100%; padding: 12px; border: 2px solid #d8b4fe; border-radius: 8px; font-size: 1rem; font-family: inherit; margin: 6px 0; }
+        .alkalom { background: #f9fafb; padding: 12px; border-radius: 8px; margin: 8px 0; text-align: left; overflow-wrap: anywhere; }
+        .btn-kicsi { padding: 10px 14px; font-size: 0.9rem; min-height: 44px; }
+</style>
+</head>
+<body>
+    <div class="container">
+        <div class="card header">
+            <h1>🎯 Ingás Blokkoldó Asszisztens</h1>
+            <p>Fókusz – Feltárás – Oldás – Integráció</p>
+        </div>
+
+        <div class="card">
+            <div class="progress-info">
+                <span id="stepInfo">0/30 lépés</span>
+                <span id="percentInfo">0%</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+            </div>
+            <div class="steps-grid" id="stepsGrid"></div>
+        </div>
+
+        <div class="card content-card" id="contentCard"></div>
+
+        <div class="card" id="navigationCard" style="display: none;">
+            <div class="btn-grid">
+                <button class="btn btn-secondary" onclick="prevStep()">← Vissza</button>
+                <button class="btn btn-purple" onclick="nextStep()">Tovább →</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="diagramModal">
+        <div class="modal-content">
+            <h3 id="diagramTitle">Diagram</h3>
+            <div class="question-box" id="diagramQuestion"></div>
+            <div id="diagramContent"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="tarModal">
+        <div class="modal-content" id="tarContent"></div>
+    </div>
+
+    <script src="adatok.js"></script>
+    <script src="tarolo.js"></script>
+    <script>
+let currentStep = 0;
+let completedSteps = [];
+let selectedOptions = [];
+let mentesAktiv = false;   // a „Folytatod?” kérdés eldöntéséig nem írunk felül semmit
+function ujId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+let sessionData = {
+    id: ujId(),
+    answers: {},
+    valasztasok: {},
+    measurements: { initial: null, final: null },
+    temValues: { Testi: 0, Erzelmi: 0, Mentalis: 0 },
+    releasingTexts: '',
+    integratingTexts: '',
+    timestamp: null,
+    clientName: ''
+};
+
+const steps = [
+    { id: 0, name: 'Ráhangolódás', icon: '🎯' },
+    { id: 1, name: 'Engedélyezés', icon: '✋', diagram: 'igenNem', question: 'Engedélyezett-e most a blokkoldó munka?' },
+    { id: 2, name: 'Kezdeti mérés', icon: '📊', diagram: 'szazalek', question: 'Mennyire erős ez a blokk jelenleg? (0-100%)' },
+    { id: 3, name: 'Életterület', icon: '🌍', diagram: 'eletterulet', question: 'Melyik életterületen jelentkezik ez a blokk?', multiple: true },
+    { id: 4, name: 'Érzelmi Gyökér', icon: '🌱', diagram: 'erzelmGyoker', question: 'Mi az érzelmi gyökere ennek a blokknak?', multiple: true },
+    { id: 5, name: 'Negatív Érzelem', icon: '💭', diagram: 'erzelem', question: 'Mely negatív érzelem dominál?', multiple: true },
+    { id: 6, name: 'Trauma', icon: '🔍', diagram: 'trauma', question: 'Van-e traumatikus esemény a háttérben?', multiple: true },
+    { id: 7, name: 'Lelki Sérülés', icon: '💔', diagram: 'lelkiSerules', question: 'Milyen lelki sérülés húzódik meg mögötte?', multiple: true },
+    { id: 8, name: 'Kapcsolati Gyökér', icon: '👥', diagram: 'kapcsolat', question: 'Melyik kapcsolathoz köthető ez a blokk?', multiple: true },
+    { id: 9, name: 'Blokk Eredete', icon: '⏳', diagram: 'eredet', question: 'Mikor keletkezett ez a blokk?', multiple: true },
+    { id: 10, name: 'Hiedelmek', icon: '🧠', diagram: 'hiedelem', question: 'Milyen korlátozó hiedelem áll a háttérben?', multiple: true },
+    { id: 11, name: 'Testi Érintettség', icon: '🫀', diagram: 'test', question: 'A test mely része érintett?', multiple: true },
+    { id: 12, name: 'Csakra', icon: '🌈', diagram: 'csakra', question: 'Melyik csakra érintett?', multiple: true },
+    { id: 13, name: 'Blokk Jellege', icon: '🔷', diagram: 'blokkJelleg', question: 'Milyen jellegű ez a blokk?', multiple: true },
+    { id: 14, name: 'TEM Mérés', icon: '🔺' },
+    { id: 15, name: 'Védekezés', icon: '🛡️', diagram: 'vedekezes', question: 'Milyen védekezési mechanizmus működik?', multiple: true },
+    { id: 16, name: 'Életszerep', icon: '🎭', diagram: 'szerepek', question: 'Melyik életszerepben jelentkezik ez a blokk?', multiple: true },
+    { id: 17, name: 'Szabotázs', icon: '🚫', diagram: 'szabotazs', question: 'Milyen önszabotázs minta jelenik meg?', multiple: true },
+    { id: 18, name: 'Másodl. Haszon', icon: '🔐', diagram: 'haszon', question: 'Mi a másodlagos haszna a blokknak?', multiple: true },
+    { id: 19, name: 'Fogadalmak', icon: '🕊️', diagram: 'fogadalom', question: 'Van-e fogadalom vagy eskü a háttérben?', multiple: true },
+    { id: 20, name: 'Mikroszkóp', icon: '🔬', diagram: 'mikroszkop', question: 'Van-e mélyebb réteg, amit meg kell vizsgálni?', multiple: true },
+    { id: 21, name: 'Készültség', icon: '⚡', diagram: 'igenNem', question: 'Készen áll a kliens az oldásra?' },
+    { id: 22, name: 'Oldás', icon: '✨' },
+    { id: 23, name: 'Belső Erőforrások', icon: '😊', diagram: 'eroforras', question: 'Melyik belső erőforrás támogatja most a klienst?', multiple: true },
+    { id: 24, name: 'Új Hit', icon: '💫', diagram: 'ujHit', question: 'Milyen új hitet szeretne magáévá tenni?', multiple: true },
+    { id: 25, name: 'Színek', icon: '🎨', diagram: 'szinek', question: 'Mely szín támogatja a gyógyulást?', multiple: true },
+    { id: 26, name: 'Kristályok', icon: '💎', diagram: 'kristaly', question: 'Mely kristály segít az integrációban?', multiple: true },
+    { id: 27, name: 'Záró mérés', icon: '📈', diagram: 'szazalek', question: 'Mennyire erős a blokk most? (0-100%)' },
+    { id: 28, name: 'Oldó Szövegek', icon: '📖' },
+    { id: 29, name: 'Lezárás', icon: '🙏' }
+];
+
+// A táblák tartalma az adatok.js fájlból töltődik be
+const diagrams = {};
+Object.keys(ADATOK).forEach(k => {
+    diagrams[k] = { title: ADATOK[k].cim, options: ADATOK[k].opciok.map(o => o.cimke), colors: ADATOK[k].opciok.map(o => o.szin) };
+});
+
+function init() {
+    renderStepsGrid();
+    loadStep(0);
+}
+
+function renderStepsGrid() {
+    const grid = document.getElementById('stepsGrid');
+    grid.innerHTML = '';
+    steps.forEach((step, index) => {
+        const icon = document.createElement('div');
+        icon.className = 'step-icon pending';
+        icon.textContent = step.icon;
+        icon.title = step.name;
+        icon.onclick = () => jumpToStep(index);
+        grid.appendChild(icon);
+    });
+    updateProgress();
+}
+
+function updateProgress() {
+    const completed = completedSteps.length;
+    const total = steps.length;
+    const percent = Math.round((completed / total) * 100);
+    
+    document.getElementById('stepInfo').textContent = `${completed}/${total} lépés`;
+    document.getElementById('percentInfo').textContent = `${percent}%`;
+    document.getElementById('progressBar').style.width = `${percent}%`;
+    
+    const icons = document.querySelectorAll('.step-icon');
+    icons.forEach((icon, i) => {
+        icon.className = 'step-icon';
+        if (i === currentStep) {
+            icon.classList.add('active');
+        } else if (completedSteps.includes(i)) {
+            icon.classList.add('completed');
+        } else {
+            icon.classList.add('pending');
+        }
+    });
+}
+
+function loadStep(index, nyisd = true) {
+    currentStep = index;
+    const step = steps[index];
+    updateProgress();
+    
+    const card = document.getElementById('contentCard');
+    card.innerHTML = `<h2>${step.icon} ${step.name}</h2>`;
+    
+    const navCard = document.getElementById('navigationCard');
+    navCard.style.display = 'block';
+
+    switch(index) {
+        case 0: renderTuning(); break;
+        case 14: renderTEMMeasurement(); break;
+        case 22: renderRelease(); break;
+        case 28: renderTexts(); break;
+        case 29: renderClosing(); break;
+        default:
+            if (step.diagram) {
+                renderDiagramStep(step);
+                if (step.id === 24) renderUjValasztas();
+                if (nyisd) openStepDiagram(step.id);
+            }
+    }
+}
+
+function renderTuning() {
+    const card = document.getElementById('contentCard');
+    card.innerHTML += `
+        <div class="info-box purple">
+            💜 Készülj fel a blokkoldó munkára. Vegyél néhány mély lélegzetet, kapcsolódj a klienshez, és kérd meg a segítő erőket, hogy támogassák a folyamatot.
+        </div>
+        <div class="info-box blue">
+            📝 <strong>Kliens neve vagy kódja</strong><br>
+            <input type="text" id="clientName" placeholder="Név vagy azonosító kód (GDPR: a kód ajánlott)" value="${esc(sessionData.clientName)}" 
+                oninput="sessionData.clientName = this.value; mutatKorabbiak()">
+        </div>
+        <div id="korabbiak"></div>
+        <div class="info-box yellow">
+            ⚠️ Az ingával dolgozz nyugodtan, tiszta szándékkal. Minden válasz a legmagasabb jó érdekében érkezik.
+        </div>
+        <button class="btn btn-primary" onclick="nextStep()">Kezdjük el a munkát 🙏</button>
+        <button class="btn btn-secondary" onclick="nyitKorabbiak()">🗂️ Korábbi alkalmak és mentés</button>
+    `;
+    mutatKorabbiak();
+}
+
+
+
+function renderTEMMeasurement() {
+    const card = document.getElementById('contentCard');
+    card.innerHTML += `
+        <div class="info-box purple">
+            Mérd meg, hogy a blokk mennyire érint a Testi, Érzelmi és Mentális szinteken (0-100%).
+        </div>
+        <div class="slider-container">
+            <div class="slider-group">
+                <label>🫀 Testi szint: <span id="testiValue" class="slider-value">${sessionData.temValues.Testi}%</span></label>
+                <div class="slider-wrapper">
+                    <input type="range" min="0" max="100" value="${sessionData.temValues.Testi}" 
+                        class="slider" id="testiSlider" oninput="updateSlider('Testi', this.value)">
+                </div>
+            </div>
+            <div class="slider-group">
+                <label>💚 Érzelmi szint: <span id="erzelmiValue" class="slider-value">${sessionData.temValues.Erzelmi}%</span></label>
+                <div class="slider-wrapper">
+                    <input type="range" min="0" max="100" value="${sessionData.temValues.Erzelmi}" 
+                        class="slider" id="erzelmiSlider" oninput="updateSlider('Erzelmi', this.value)">
+                </div>
+            </div>
+            <div class="slider-group">
+                <label>🧠 Mentális szint: <span id="mentalisValue" class="slider-value">${sessionData.temValues.Mentalis}%</span></label>
+                <div class="slider-wrapper">
+                    <input type="range" min="0" max="100" value="${sessionData.temValues.Mentalis}" 
+                        class="slider" id="mentalisSlider" oninput="updateSlider('Mentalis', this.value)">
+                </div>
+            </div>
+        </div>
+        <button class="btn btn-primary" onclick="saveTEM()">Mentés és tovább</button>
+    `;
+}
+
+function updateSlider(type, value) {
+    sessionData.temValues[type] = parseInt(value);
+    document.getElementById(type.toLowerCase() + 'Value').textContent = value + '%';
+}
+
+function saveTEM() {
+    sessionData.answers[14] = `Testi: ${sessionData.temValues.Testi}%, Érzelmi: ${sessionData.temValues.Erzelmi}%, Mentális: ${sessionData.temValues.Mentalis}%`;
+    alert('✅ TEM mérés elmentve!');
+    nextStep();
+}
+
+function renderClosing() {
+    if (sessionData.measurements.final) { showFinalResults(); return; }
+    const card = document.getElementById('contentCard');
+    card.innerHTML += `
+        <div class="question-box">${steps[27].question}</div>
+        <button class="btn btn-primary" onclick="zaroMeres()">📊 Záró mérés megadása</button>
+        <button class="btn btn-skip" onclick="showFinalResults()">⏭️ Lezárás mérés nélkül</button>
+    `;
+    zaroMeres();
+}
+
+function zaroMeres() {
+    openDiagram('szazalek', steps[27].question, (answer) => {
+        sessionData.measurements.final = answer;
+        sessionData.answers[27] = answer;
+        showFinalResults();
+    });
+}
+
+function showFinalResults() {
+    const card = document.getElementById('contentCard');
+    const initial = pct(sessionData.measurements.initial), final = pct(sessionData.measurements.final);
+    const valtozas = initial === null || final === null ? 'N/A'
+        : initial === final ? 'Nincs változás'
+        : initial > final ? `-${initial - final}% 📉 Csökkenés` : `+${final - initial}% 📈 Növekedés`;
+    
+    card.innerHTML = `
+        <h2>🙏 Kezelés Lezárása</h2>
+        <div class="info-box green">
+            <h3>📊 Eredmények</h3>
+            <p><strong>Kezdeti mérés:</strong> ${sessionData.measurements.initial || 'N/A'}</p>
+            <p><strong>Záró mérés:</strong> ${sessionData.measurements.final || 'N/A'}</p>
+            <p><strong>Változás:</strong> ${valtozas}</p>
+        </div>
+        <div class="info-box purple">
+            💜 Gratulálunk! A blokkoldó munka befejeződött. Kérd meg a klienst, hogy igyon vizet, pihenjen, és figyelje a változásokat az elkövetkező napokban.
+        </div>
+        <div class="info-box yellow">
+            📝 Ne felejtsd el lementeni a kezelőlapot!
+        </div>
+        <button class="btn btn-download" onclick="renderBack28()">💾 Vissza a dokumentumokhoz</button>
+        <button class="btn btn-download" onclick="alkalomMentese()">🗂️ Alkalom mentése a korábbiak közé</button>
+        <button class="btn btn-primary" onclick="confirmFinish()" style="margin-top: 16px;">🔄 Új kezelés indítása</button>
+    `;
+    
+    if (!completedSteps.includes(currentStep)) {
+        completedSteps.push(currentStep);
+    }
+    updateProgress();
+    
+    document.getElementById('navigationCard').style.display = 'none';
+}
+
+function renderDiagramStep(step) {
+    const card = document.getElementById('contentCard');
+    
+    if (sessionData.answers[step.id] && sessionData.answers[step.id] !== 'Kihagyva') {
+        card.innerHTML += `
+            <div class="answer-display">
+                <div class="answer-label">💫 Jelenlegi válasz:</div>
+                <div class="answer-value">${sessionData.answers[step.id]}</div>
+            </div>
+        `;
+    }
+    
+    card.innerHTML += `
+        <div class="question-box">${step.question}</div>
+        <button class="btn btn-primary" onclick="openStepDiagram(${step.id})">📊 Diagram megnyitása</button>
+        <button class="btn btn-skip" onclick="skipStep()">⏭️ Lépés kihagyása</button>
+    `;
+}
+
+function openStepDiagram(stepId) {
+    const step = steps[stepId];
+    openDiagram(step.diagram, step.question, (answer, lista) => {
+        sessionData.answers[stepId] = answer;
+        sessionData.valasztasok[stepId] = lista;
+        if (stepId === 2) sessionData.measurements.initial = answer;
+        if (stepId === 27) sessionData.measurements.final = answer;
+
+        if (step.diagram === 'igenNem' && answer !== 'IGEN') {
+            if (!confirm(`⚠️ Az inga válasza: ${answer}.\n\nÉrdemes most megállni, és később folytatni. Mégis továbblépsz?`)) {
+                loadStep(stepId, false);
+                return;
+            }
+            nextStep();
+            return;
+        }
+        const jegyzetek = ADATOK[step.diagram].opciok.filter(o => o.emlekezteto && lista.includes(o.cimke)).map(o => o.emlekezteto);
+        alert('✅ Válasz rögzítve!' + (jegyzetek.length ? '\n\n' + jegyzetek.join('\n\n') : ''));
+        if (stepId === 24) {
+            loadStep(24, false);
+            openUjValasztas(true);
+        } else {
+            nextStep();
+        }
+    }, step.multiple, { elozo: sessionData.valasztasok[stepId] });
+}
+
+function renderUjValasztas() {
+    document.getElementById('contentCard').innerHTML += kiegeszitoGomb('ujValasztas', '🌿 Új választások táblája', 'openUjValasztas()');
+}
+
+function openUjValasztas(tovabb = false) {
+    openKiegeszito('ujValasztas', 'Milyen új választás támogatja a klienst?', () => tovabb ? nextStep() : loadStep(24, false));
+}
+
+// Lépésen belüli, nem kötelező tábla
+function kiegeszitoGomb(kulcs, felirat, muvelet) {
+    const v = sessionData.valasztasok[kulcs] || [];
+    return (v.length ? `<div class="answer-display" style="margin-top:16px"><div class="answer-label">${diagrams[kulcs].title}:</div><div class="answer-value">${esc(v.join(', '))}</div></div>` : '')
+        + `<button class="btn btn-purple" onclick="${muvelet}">${felirat}</button>`;
+}
+
+function openKiegeszito(kulcs, kerdes, utana) {
+    openDiagram(kulcs, kerdes, (szoveg, lista) => {
+        sessionData.valasztasok[kulcs] = lista;
+        utana();
+    }, true, { elozo: sessionData.valasztasok[kulcs], uresIs: true });
+}
+
+function openEszkozok() {
+    const e = sessionData.extra, mezok = ['task1', 'task2', 'task3'], tabla = ADATOK.eszkoz.opciok;
+    const eddig = mezok.map(m => e[m]).filter(Boolean);
+    const sajat = eddig.filter(t => !tabla.some(o => o.mondat === t));
+    if (sajat.length === 3) { alert('Mindhárom feladat ki van töltve saját szöveggel. Törölj egyet, ha a tábláról választanál.'); return; }
+    openDiagram('eszkoz', 'Melyik eszköz segíti otthon az integrációt?', (szoveg, lista) => {
+        const uj = sajat.concat(tabla.filter(o => lista.includes(o.cimke)).map(o => o.mondat));
+        mezok.forEach((m, i) => e[m] = uj[i] || '');
+        loadStep(28);
+    }, true, { elozo: tabla.filter(o => eddig.includes(o.mondat)).map(o => o.cimke), uresIs: true, max: 3 - sajat.length });
+}
+
+function openKerdesek() {
+    const temak = { title: 'Lehetőségnyitó kérdések', options: KERDESEK.map(t => t.tema), colors: KERDESEK.map(t => t.szin) };
+    openDiagram(temak, 'Melyik témából kapjon kérdést a kliens?', (tema) => {
+        const t = KERDESEK.find(x => x.tema === tema);
+        const eddig = sessionData.valasztasok.kerdesek || [];
+        const mas = eddig.filter(k => !t.kerdesek.includes(k));
+        if (mas.length >= 3) { alert('Már 3 kérdést választottál. Előbb vegyél ki egyet a listából.'); return; }
+        const szinek = KERDESEK.map(x => x.szin);
+        openDiagram({ title: tema, options: t.kerdesek, colors: t.kerdesek.map((k, i) => szinek[i % szinek.length]), szamozott: true },
+            'Melyik kérdés segíti a klienst? (Összesen legfeljebb 3)', (szoveg, lista) => {
+                sessionData.valasztasok.kerdesek = mas.concat(lista);
+                loadStep(28);
+            }, true, { elozo: eddig.filter(k => t.kerdesek.includes(k)), uresIs: true, max: 3 - mas.length });
+    });
+}
+
+function kerdesTorol(i) {
+    sessionData.valasztasok.kerdesek.splice(i, 1);
+    loadStep(28);
+}
+
+function skipStep() {
+    sessionData.answers[currentStep] = 'Kihagyva';
+    delete sessionData.valasztasok[currentStep];
+    if (currentStep === 24) delete sessionData.valasztasok.ujValasztas;
+    if (currentStep === 2) sessionData.measurements.initial = null;
+    if (currentStep === 27) sessionData.measurements.final = null;
+    if (!completedSteps.includes(currentStep)) {
+        completedSteps.push(currentStep);
+    }
+    nextStep();
+}
+
+
+function buildWheel(diagram, buttons) {
+    const n = diagram.options.length, R = 170, cx = 200, cy = 200;
+    const fallback = ['#fecaca','#fed7aa','#fde68a','#d9f99d','#bbf7d0','#99f6e4','#bfdbfe','#c7d2fe','#ddd6fe','#e9d5ff','#fbcfe8','#fca5a5'];
+    const fs = n <= 4 ? 17 : n <= 8 ? 14 : n <= 12 ? 12 : n <= 16 ? 11 : 10;
+    let g = '';
+    for (let i = 0; i < n; i++) {
+        const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2, am = (a0 + a1) / 2;
+        const x0 = cx + R * Math.cos(a0), y0 = cy + R * Math.sin(a0), x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+        const large = (a1 - a0) > Math.PI ? 1 : 0;
+        const col = (diagram.colors && diagram.colors[i]) || fallback[i % fallback.length];
+        const path = n === 1 ? `M ${cx} ${cy-R} A ${R} ${R} 0 1 1 ${cx-0.01} ${cy-R} Z` : `M ${cx} ${cy} L ${x0.toFixed(1)} ${y0.toFixed(1)} A ${R} ${R} 0 ${large} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`;
+        let deg = am * 180 / Math.PI; let rot = deg; if (deg > 90 && deg < 270) rot = deg + 180;
+        const lr = R * 0.6, lx = cx + lr * Math.cos(am), ly = cy + lr * Math.sin(am);
+        const label = diagram.szamozott ? String(i + 1) : String(diagram.options[i]).split('/')[0];
+        const short = label.length > 14 ? label.slice(0, 13) + '…' : label;
+        g += `<path class="wheel-seg" data-i="${i}" d="${path}" fill="${col}"><title>${String(diagram.options[i]).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</title></path>`;
+        g += `<text class="wheel-label" font-size="${fs}" text-anchor="middle" dominant-baseline="middle" transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${rot.toFixed(1)})">${short.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`;
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'wheel-wrap';
+    wrap.innerHTML = `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+    wrap.querySelectorAll('.wheel-seg').forEach(seg => {
+        seg.addEventListener('click', () => {
+            const b = buttons[+seg.dataset.i];
+            b.click();
+        });
+    });
+    return wrap;
+}
+function szinkronKor() {
+    const gombok = document.querySelectorAll('#diagramGrid .diagram-button');
+    document.querySelectorAll('#diagramContent .wheel-seg').forEach(sg => sg.classList.toggle('selected', gombok[+sg.dataset.i].classList.contains('selected')));
+}
+// opciok: elozo = korábbi választások, uresIs = üresen is megerősíthető, max = legtöbb választás
+function openDiagram(diagramKey, question, callback, multiple = false, opciok = {}) {
+    const modal = document.getElementById('diagramModal');
+    const diagram = typeof diagramKey === 'string' ? diagrams[diagramKey] : diagramKey;
+    
+    document.getElementById('diagramTitle').textContent = diagram.title;
+    document.getElementById('diagramQuestion').textContent = question;
+    
+    selectedOptions = (opciok.elozo || []).filter(o => diagram.options.includes(o));
+    const content = document.getElementById('diagramContent');
+    content.innerHTML = `<div class="diagram-grid${diagram.szamozott ? ' lista' : ''}" id="diagramGrid"></div>`;
+    
+    const grid = document.getElementById('diagramGrid');
+    diagram.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'diagram-button' + (selectedOptions.includes(option) ? ' selected' : '');
+        btn.textContent = (diagram.szamozott ? (index + 1) + '. ' : '') + String(option).replace(/\//g, '/\u200b');
+        btn.style.backgroundColor = diagram.colors[index] || '#faf5ff';
+        btn.onclick = () => selectOption(btn, option, multiple, callback, opciok.max);
+        grid.appendChild(btn);
+    });
+    
+    if (diagram.options.length > 1) {
+        content.insertBefore(buildWheel(diagram, Array.from(grid.children)), grid);
+        szinkronKor();
+    }
+
+    if (multiple) {
+        const confirmBtn = document.createElement('button');
+        confirmBtn.className = 'btn btn-purple';
+        confirmBtn.textContent = '✅ Választások megerősítése';
+        confirmBtn.style.marginTop = '16px';
+        confirmBtn.onclick = () => {
+            if (selectedOptions.length > 0 || opciok.uresIs) {
+                const lista = diagram.options.filter(o => selectedOptions.includes(o));
+                closeDiagram();
+                callback(lista.join(', '), lista);
+            } else {
+                alert('⚠️ Válassz ki legalább egy opciót!');
+            }
+        };
+        content.appendChild(confirmBtn);
+    }
+    
+    const closeBtn = document.createElement('button');
+    closeBtn.className = 'btn btn-secondary';
+    closeBtn.textContent = '✖ Bezárás';
+    closeBtn.style.marginTop = '8px';
+    closeBtn.onclick = closeDiagram;
+    content.appendChild(closeBtn);
+    
+    modal.classList.add('active');
+    modal.querySelector('.modal-content').scrollTop = 0;
+}
+
+function selectOption(btn, option, multiple, callback, max) {
+    if (multiple) {
+        if (btn.classList.contains('selected')) {
+            btn.classList.remove('selected');
+            selectedOptions = selectedOptions.filter(o => o !== option);
+        } else if (max && selectedOptions.length >= max) {
+            alert(`Itt most legfeljebb ${max} választható.`);
+        } else {
+            btn.classList.add('selected');
+            selectedOptions.push(option);
+        }
+        szinkronKor();
+    } else {
+        closeDiagram();
+        callback(option, [option]);
+    }
+}
+
+function closeDiagram() {
+    document.getElementById('diagramModal').classList.remove('active');
+}
+
+function nextStep() {
+    if (currentStep < steps.length - 1) {
+        if (!completedSteps.includes(currentStep)) {
+            completedSteps.push(currentStep);
+        }
+        loadStep(currentStep + 1);
+    }
+}
+
+function prevStep() {
+    if (currentStep > 0) {
+        loadStep(currentStep - 1);
+    }
+}
+
+function jumpToStep(index) {
+    loadStep(index);
+}
+
+function confirmFinish() {
+    if (confirm('🙏 Új kezelést indítasz?' + (sessionData.alkalomMentve ? '' : ' Ezt az alkalmat nem mentetted a korábbiak közé, így az adatai elvesznek!') + '')) {
+        aktualisTorles();
+        resetSession();
+    }
+}
+
+function resetSession() {
+    currentStep = 0;
+    completedSteps = [];
+    selectedOptions = [];
+    sessionData = {
+        id: ujId(),
+        answers: {},
+        valasztasok: {},
+        measurements: { initial: null, final: null },
+        temValues: { Testi: 0, Erzelmi: 0, Mentalis: 0 },
+        releasingTexts: '',
+        integratingTexts: '',
+        timestamp: null,
+        clientName: '',
+        extra: null,
+        clientInclude: {}
+    };
+    init();
+}
+
+// ===== IBAR 2.0 bővítés =====
+const CLIENT_LABELS = {3:'Az életterület',4:'Az érzelmi gyökér',5:'Az érzés, ami most terhel',6:'Ami történt',7:'Ami megsérült',8:'Kihez kötődik',9:'Mikor kezdődött',10:'A régi hit',11:'Ahol a testedben érzed',12:'Az érintett energiaközpont',13:'A blokk jellege',15:'Ahogy eddig védted magad',16:'Az életszerep',17:'Ami visszatartott',18:'Amit a minta eddig adott',19:'A régi fogadalom',20:'Mélyebb réteg',23:'A belső erőforrásod',24:'Az új hited',25:'A gyógyító szín',26:'A gyógyító kristály'};
+const CLIENT_DEFAULT_OFF = [6,7,8,18,20];
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function valasz(k){const v=sessionData.answers[k];return v&&v!=='Kihagyva'?v:'';}
+// A választott opciókhoz tartozó mondatok az adatfájlból
+function mondatok(tabla,kulcs,mezo='mondat'){
+  const v=sessionData.valasztasok[kulcs]||[];
+  return ADATOK[tabla].opciok.filter(o=>v.includes(o.cimke)&&o[mezo]).map(o=>o[mezo]);
+}
+function endDot(s){s=String(s).trim();return /[.!?]$/.test(s)?s:s+'.';}
+function lc(s){return String(s).toLowerCase();}
+function ensureExtra(){
+  if(!sessionData.extra) sessionData.extra={need:'',resource:'',smallStep:'',thought:'',task1:'',task2:'',task3:'',note:'',reviewed:false};
+  if(!sessionData.clientInclude) sessionData.clientInclude={};
+}
+function generateReleasingText(){
+  ensureExtra();
+  const p=[];
+  p.push('Itt vagyok. A testem biztonságban van.');
+  p.push(...mondatok('eletterulet',3));
+  const em=mondatok('erzelem',5);
+  p.push(...(em.length?em:mondatok('erzelmGyoker',4)));
+  p.push(...mondatok('haszon',18));
+  if(valasz(8)) p.push('Hozzád tartozom, és a saját utamat járom.');
+  if(valasz(10)) p.push('A régi hit a múlté.');
+  if(valasz(19) && valasz(19)!=='Nincs fogadalom') p.push('A régi fogadalmat visszaadom a múltnak.');
+  if(sessionData.extra.need) p.push('Most ez van bennem: '+endDot(lc(sessionData.extra.need)));
+  p.push(...mondatok('onelfogadas','onelfogadas'));
+  p.push('A régit a helyén hagyom. A sajátomat viszem tovább.');
+  p.push('Megengedem magamnak a változást.');
+  sessionData.releasingTexts=p.join('\n\n');
+  sessionData.oldoKezi=false;
+}
+function generateIntegratingText(){
+  ensureExtra();
+  const e=sessionData.extra, p=[];
+  p.push('Itt vagyok, a jelenben.');
+  p.push(...mondatok('eroforras',23));
+  p.push(...mondatok('ujHit',24));
+  p.push(...mondatok('ujValasztas','ujValasztas'));
+  if(e.resource) p.push('Megvan bennem '+lc(e.resource)+', és ez erős.');
+  p.push(...mondatok('eletterulet',3,'mondat2'));
+  if(e.smallStep) p.push('Ma ezt teszem: '+endDot(lc(e.smallStep)));
+  p.push(...mondatok('szinek',25));
+  p.push(...mondatok('kristaly',26));
+  p.push('Biztonságban vagyok, és nyitott vagyok az új lehetőségekre.');
+  sessionData.integratingTexts=p.join('\n\n');
+  sessionData.integraloKezi=false;
+}
+function ujraGeneral(melyik){
+  const kezi=melyik==='oldo'?sessionData.oldoKezi:sessionData.integraloKezi;
+  if(kezi&&!confirm('A kézzel javított szöveg felülíródik. Folytatod?'))return;
+  if(melyik==='oldo') generateReleasingText(); else generateIntegratingText();
+  loadStep(currentStep,false);
+}
+function checkTextRules(t){
+  const w=[];
+  const lines=t.split(/\n+/);
+  lines.forEach(l=>{
+    if(/(^|[^\p{L}])(nem|ne|soha|többé|sosem|nincs)(?!\p{L})/iu.test(l)) w.push('Tagadó szerkezet: "'+l.slice(0,60)+'"');
+    if(/megbocs[aá]t|feloldoz/i.test(l)) w.push('Megbocsátás helyett elfogadás: "'+l.slice(0,60)+'"');
+    if(l.split(/[.!?]/).filter(x=>x.trim()).length>2) w.push('Egy mondatban/sorban több gondolat: "'+l.slice(0,60)+'"');
+  });
+  return w;
+}
+function renderRelease(){
+  ensureExtra();
+  const card=document.getElementById('contentCard');
+  const e=sessionData.extra;
+  card.innerHTML+=`
+    <div class="info-box blue"><strong>Szükségletek és belső erőforrások</strong> (a kliens saját szavaival, állító formában)<br><br>
+      <label>Amire most szüksége van (pl. biztonság, nyugalom):</label><input type="text" id="x_need" value="${esc(e.need)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.need=this.value">
+      <label>Ami már megvan benne (erőforrás):</label><input type="text" id="x_res" value="${esc(e.resource)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.resource=this.value">
+      <label>Egy kis lépés, ami most elég:</label><input type="text" id="x_step" value="${esc(e.smallStep)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.smallStep=this.value">
+    </div>
+    ${kiegeszitoGomb('onelfogadas','💗 Önelfogadás tábla','openOnelfogadas()')}
+    <div class="info-box green" style="margin-top:24px">✨ Az oldás neuroplaszticitással történik. Az ingával csak a felszínre hozott rétegeket követjük. Olvasd fel a szöveget lassan, mondatonként megállva.</div>
+    <div class="generated-text" id="releasePreview"></div>
+    <button class="btn btn-primary" onclick="ujraGeneral('oldo')">🔄 Szöveg frissítése a megadott adatokkal</button>
+    <button class="btn btn-purple" onclick="nextStep()">Oldás befejezve ✨</button>`;
+  refreshRelease();
+}
+function openOnelfogadas(){openKiegeszito('onelfogadas','Mit fogadjon el most magában a kliens?',()=>loadStep(22,false));}
+function refreshRelease(){if(!sessionData.oldoKezi)generateReleasingText();const el=document.getElementById('releasePreview');if(el)el.textContent=sessionData.releasingTexts;}
+function renderTexts(){
+  ensureExtra();
+  const card=document.getElementById('contentCard');
+  if(!sessionData.oldoKezi)generateReleasingText();
+  if(!sessionData.integraloKezi)generateIntegratingText();
+  const kerdesek=sessionData.valasztasok.kerdesek||[];
+  const e=sessionData.extra;
+  let rows='';
+  Object.keys(sessionData.answers).forEach(k=>{
+    const v=sessionData.answers[k]; if(!CLIENT_LABELS[k]||!v||v==='Kihagyva')return;
+    if(sessionData.clientInclude[k]===undefined) sessionData.clientInclude[k]=!CLIENT_DEFAULT_OFF.includes(+k);
+    rows+=`<label style="display:block;margin:4px 0"><input type="checkbox" ${sessionData.clientInclude[k]?'checked':''} onchange="sessionData.clientInclude[${k}]=this.checked"> <strong>${esc(CLIENT_LABELS[k])}:</strong> ${esc(v)}</label>`;
+  });
+  card.innerHTML+=`
+    <div class="summary-section"><h3>🔓 Oldó szöveg (szerkeszthető)</h3>
+      <textarea id="relText" style="width:100%;min-height:200px;padding:10px" oninput="sessionData.releasingTexts=this.value;sessionData.oldoKezi=true;showWarn()">${esc(sessionData.releasingTexts)}</textarea>
+      <button class="btn btn-secondary btn-kicsi" onclick="ujraGeneral('oldo')">🔄 Újragenerálás a válaszokból</button></div>
+    <div class="summary-section"><h3>🌟 Integráló szöveg (szerkeszthető)</h3>
+      <textarea id="intText" style="width:100%;min-height:200px;padding:10px" oninput="sessionData.integratingTexts=this.value;sessionData.integraloKezi=true;showWarn()">${esc(sessionData.integratingTexts)}</textarea>
+      <button class="btn btn-secondary btn-kicsi" onclick="ujraGeneral('integralo')">🔄 Újragenerálás a válaszokból</button></div>
+    <div class="info-box yellow" id="ruleWarn" style="margin-top:24px"></div>
+    <div class="info-box blue"><strong>Otthoni rész a klienspéldányba</strong><br><br>
+      <label>Pozitív gondolat (állító, jelen idejű):</label><input type="text" value="${esc(e.thought)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.thought=this.value">
+      <label>Feladat 1:</label><input type="text" value="${esc(e.task1)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.task1=this.value">
+      <label>Feladat 2 (nem kötelező):</label><input type="text" value="${esc(e.task2)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.task2=this.value">
+      <label>Feladat 3 (nem kötelező):</label><input type="text" value="${esc(e.task3)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.task3=this.value">
+      <button class="btn btn-purple" onclick="openEszkozok()">🧰 Integrációs eszközök táblája</button></div>
+    <div class="info-box blue"><strong>Kérdések otthonra (legfeljebb 3)</strong>
+      ${kerdesek.map((k,i)=>`<div class="answer-display"><div class="answer-value">${esc(k)}</div><button class="btn btn-secondary btn-kicsi" onclick="kerdesTorol(${i})">✖ Kivétel</button></div>`).join('')||'<br><small>Ha nem választasz, a klienspéldányba az eddigi három állandó kérdés kerül.</small>'}
+      <button class="btn btn-purple" onclick="openKerdesek()">❓ Lehetőségnyitó kérdések táblája</button></div>
+    <div class="info-box blue"><strong>Mi kerüljön a klienspéldányba?</strong><br><br>${rows||'Nincs még rögzített válasz.'}<br><small>A 6., 7., 8. lépés, a mélyebb réteg és a minta haszna alapból ki van kapcsolva.</small></div>
+    <div class="info-box blue"><strong>Kezelői megjegyzés (csak a kezelői lapra kerül)</strong><br>
+      <textarea style="width:100%;min-height:90px;padding:10px;margin-top:6px" oninput="sessionData.extra.note=this.value">${esc(e.note)}</textarea></div>
+    <div class="info-box purple"><label><input type="checkbox" ${e.reviewed?'checked':''} onchange="sessionData.extra.reviewed=this.checked"> <strong>Átnéztem és igazítottam a szövegeket. A kliens minden mondatot el tud fogadni.</strong></label></div>
+    <button class="btn btn-download" onclick="downloadClient()">📄 Klienspéldány letöltése</button>
+    <button class="btn btn-download" onclick="downloadPractitioner()">🔒 Kezelői dokumentáció letöltése</button>
+    <button class="btn btn-download" onclick="alkalomMentese()">🗂️ Alkalom mentése a korábbiak közé</button>`;
+  showWarn();
+}
+function showWarn(){
+  const el=document.getElementById('ruleWarn'); if(!el)return;
+  const w=checkTextRules(sessionData.releasingTexts+'\n'+sessionData.integratingTexts);
+  el.innerHTML=w.length?'⚠️ <strong>Átnézendő mondatok (az 5 szabály szerint):</strong><ul>'+w.slice(0,8).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'✅ A szövegben nincs tagadó vagy túl hosszú szerkezet.';
+}
+function pct(s){const n=parseInt(String(s||'').replace('%',''));return isNaN(n)?null:n;}
+function barSvg(a,b){
+  const bar=(y,l,v,c)=>`<text x="0" y="${y+14}" font-size="13">${l}</text><rect x="90" y="${y}" width="400" height="20" fill="#eee" rx="4"/><rect x="90" y="${y}" width="${v==null?0:4*v}" height="20" fill="${c}" rx="4"/><text x="${v==null?500:96+4*v}" y="${y+15}" font-size="13">${v==null?'–':v+'%'}</text>`;
+  return `<svg viewBox="0 0 560 70" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Arial">${bar(4,'Az elején',a,'#8b5cf6')}${bar(38,'A végén',b,'#10b981')}</svg>`;
+}
+function docShell(title,body){
+  return `<!DOCTYPE html><html lang="hu"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>body{font-family:Arial,sans-serif;max-width:780px;margin:30px auto;padding:0 20px;line-height:1.6;color:#222}h1{color:#5b21b6}h2{color:#6d28d9;border-bottom:2px solid #ddd;padding-bottom:4px;margin-top:28px}td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}table{border-collapse:collapse;width:100%}.t{white-space:pre-line;background:#faf5ff;padding:12px;border-radius:8px}.box{border:1px dashed #999;padding:10px;min-height:40px}.noprint{background:#fef3c7;padding:10px;margin-bottom:20px}@media print{.noprint{display:none}}</style></head><body><div class="noprint">Nyomtatáshoz: Ctrl+P (vagy a böngésző nyomtatás menüje).</div>${body}</body></html>`;
+}
+function saveHtml(name,html){
+  try{const b=new Blob(['\uFEFF'+html],{type:'text/html;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.style.display='none';a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(u);},200);}
+  catch(err){alert('Hiba történt a mentés során. Próbáld újra!');}
+}
+function sessionStamp(){const d=new Date();return {date:d.toLocaleDateString('hu-HU'),file:d.toISOString().slice(0,10)};}
+function safeName(){return (sessionData.clientName||'kliens').replace(/[^\wáéíóöőúüűÁÉÍÓÖŐÚÜŰ-]+/g,'_');}
+function downloadClient(){
+  ensureExtra();
+  if(!sessionData.extra.reviewed){alert('Előbb jelöld be, hogy átnézted és igazítottad a szövegeket.');return;}
+  const e=sessionData.extra,m=sessionData.measurements,s=sessionStamp();
+  let rows='';
+  Object.keys(sessionData.answers).forEach(k=>{const v=sessionData.answers[k];if(CLIENT_LABELS[k]&&v&&v!=='Kihagyva'&&(sessionData.clientInclude[k]!==undefined?sessionData.clientInclude[k]:!CLIENT_DEFAULT_OFF.includes(+k)))rows+=`<tr><th>${esc(CLIENT_LABELS[k])}</th><td>${esc(v)}</td></tr>`;});
+  const tasks=[e.task1,e.task2,e.task3].filter(Boolean).map(t=>'<li>☐ '+esc(t)+'</li>').join('');
+  const kv=sessionData.valasztasok.kerdesek||[];
+  const kerdesek=kv.length?kv:['Mikor éreztem ezen a héten egy kicsit nagyobb nyugalmat?','Mi segített ebben?','Mit tettem, ami kicsi, de nekem jól esett?'];
+  const i=pct(m.initial),f=pct(m.final);
+  const body=`<h1>Az én utam</h1><p>${esc(sessionData.clientName||'')} · ${s.date}</p>
+  <h2>Amit ma megfogalmaztál</h2><table>${rows||'<tr><td>–</td></tr>'}</table>
+  <h2>Mennyit változott?</h2>${barSvg(i,f)}<p>${i!=null&&f!=null?'A terhelés '+i+'%-ról '+f+'%-ra változott.':''}</p>
+  <h2>A te szövegeid</h2><h3>Oldó szöveg</h3><div class="t">${esc(sessionData.releasingTexts)}</div><h3>Integráló szöveg</h3><div class="t">${esc(sessionData.integratingTexts)}</div>
+  <h2>Otthoni gyakorlatok</h2><h3>Légzés (2 perc, naponta egyszer)</h3><ol><li>Ülj egyenes háttal, a lábad a földön.</li><li>Lélegezz be az orron át, négyig számolva.</li><li>Lélegezz ki lassan a szádon át, hatig számolva.</li><li>Ismételd nyolcszor.</li></ol>
+  ${e.thought?'<h3>Pozitív gondolat a hétre</h3><p><strong>'+esc(e.thought)+'</strong></p>':''}
+  ${tasks?'<h3>Feladataid</h3><ul style="list-style:none">'+tasks+'</ul>':''}
+  <h3>Gondolkodj róla</h3><ul>${kerdesek.map(k=>'<li>'+esc(k)+'</li>').join('')}</ul>
+  <p><small>Ha az érzések túl erőssé válnak, állj meg, lélegezz, és szólj a kezelődnek. Sürgős esetben hívd a 112-t. A módszer kiegészítő, nem helyettesíti az orvosi vagy pszichológiai ellátást.</small></p>`;
+  saveHtml('Az_en_utam_'+safeName()+'_'+s.file+'.html',docShell('Az én utam',body));
+}
+function downloadPractitioner(){
+  ensureExtra();
+  const e=sessionData.extra,m=sessionData.measurements,t=sessionData.temValues,s=sessionStamp();
+  let rows='';
+  Object.keys(sessionData.answers).forEach(k=>{const st=steps[k],v=sessionData.answers[k];if(st&&v&&v!=='Kihagyva')rows+=`<tr><th>${esc(st.name)}</th><td>${esc(v)}</td><td>${sessionData.clientInclude&&sessionData.clientInclude[k]?'igen':'–'}</td></tr>`;});
+  const i=pct(m.initial),f=pct(m.final);
+  const body=`<h1>IBAR 2.0 – Kezelői dokumentáció (bizalmas)</h1><p>Azonosító: ${esc(sessionData.clientName||'–')} · Dátum: ${s.date}</p>
+  <h2>Mérések</h2><table><tr><th>Kezdő</th><th>Záró</th><th>Változás</th></tr><tr><td>${m.initial||'–'}</td><td>${m.final||'–'}</td><td>${i!=null&&f!=null?(i===f?'nincs változás':Math.abs(i-f)+' százalékpont '+(i>f?'csökkenés':'növekedés')):'–'}</td></tr></table>
+  <p>TEM: testi ${t.Testi}% · érzelmi ${t.Erzelmi}% · mentális ${t.Mentalis}%</p>${barSvg(i,f)}
+  <h2>Lépések válaszai</h2><table><tr><th>Lépés</th><th>Válasz</th><th>Klienspéldányban</th></tr>${rows}</table>
+  <h2>Szükségletek és erőforrások</h2><table><tr><th>Szükséglet</th><td>${esc(e.need)}</td></tr><tr><th>Erőforrás</th><td>${esc(e.resource)}</td></tr><tr><th>Kis lépés</th><td>${esc(e.smallStep)}</td></tr><tr><th>Önelfogadás</th><td>${esc((sessionData.valasztasok.onelfogadas||[]).join(', '))}</td></tr><tr><th>Új választások</th><td>${esc((sessionData.valasztasok.ujValasztas||[]).join(', '))}</td></tr></table>
+  <h2>Otthoni rész</h2><ul>${[e.thought,e.task1,e.task2,e.task3].concat(sessionData.valasztasok.kerdesek||[]).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>–</li>'}</ul>
+  <h2>Oldó szöveg (a kezelő által átnézett)</h2><div class="t">${esc(sessionData.releasingTexts)}</div><h2>Integráló szöveg</h2><div class="t">${esc(sessionData.integratingTexts)}</div>
+  <h2>Kezelői megjegyzés (CSAK KEZELŐI)</h2><div class="box">${esc(e.note)}</div>
+  <h2>Utókövetés</h2><div class="box">30 napos utókövetés időpontja: </div>
+  <h2>Adatkezelés</h2><p>Zárt helyen, a klienstől elkülönítve tárold. Megőrzési idő: 5 év. A klienspéldány csak a kliens által jóváhagyott tartalmat tartalmazza. Kezelő aláírása: ____________________</p>`;
+  saveHtml('Kezeloi_dokumentacio_'+safeName()+'_'+s.file+'.html',docShell('Kezelői dokumentáció',body));
+}
+function renderBack28(){loadStep(28);}
+
+// ===== Mentés és korábbi alkalmak =====
+let mentesIdozito = null, alkalomLista = [];
+const nevKulcs = n => String(n || '').trim().toLocaleLowerCase('hu');
+const vanTartalom = () => !!(nevKulcs(sessionData.clientName) || Object.keys(sessionData.answers).length);
+const datumHu = iso => new Date(iso).toLocaleDateString('hu-HU');
+
+function mentesMost() {
+    clearTimeout(mentesIdozito);
+    if (!mentesAktiv || !vanTartalom()) return;
+    if (!sessionData.timestamp) sessionData.timestamp = new Date().toISOString();
+    Tarolo.aktualisMent({ sessionData, currentStep, completedSteps }).catch(() => {});
+}
+function mentesHamarosan() { clearTimeout(mentesIdozito); mentesIdozito = setTimeout(mentesMost, 300); }
+['input', 'change', 'click'].forEach(t => document.addEventListener(t, mentesHamarosan));
+document.addEventListener('visibilitychange', () => { if (document.hidden) mentesMost(); });
+window.addEventListener('pagehide', mentesMost);
+function aktualisTorles() { clearTimeout(mentesIdozito); if (mentesAktiv) Tarolo.aktualisTorol().catch(() => {}); }
+
+function tarAblak(html) {
+    document.getElementById('tarContent').innerHTML = html;
+    document.getElementById('tarModal').classList.add('active');
+    document.getElementById('tarContent').scrollTop = 0;
+}
+function tarBezar() { document.getElementById('tarModal').classList.remove('active'); }
+const tarHiba = t => { const e = document.getElementById('tarHiba'); if (e) e.textContent = t; };
+
+async function inditas() {
+    init();
+    try { await Tarolo.indit(); } catch (e) { return; } // mentés nélkül is használható
+    if (Tarolo.vanJelszo()) {
+        jelszoKeres(async () => { await folytatasKerdes(); }, true);
+    } else {
+        await folytatasKerdes();
+    }
+}
+
+async function folytatasKerdes() {
+    let m = null;
+    try { m = await Tarolo.aktualisOlvas(); } catch (e) {}
+    if (!m) { mentesAktiv = true; tarBezar(); mutatKorabbiak(); return; }
+    tarAblak(`<h3>🙏 Folytatod a félbehagyott alkalmat?</h3>
+        <div class="info-box purple" style="margin-top:16px"><strong>${esc(m.sessionData.clientName || 'Név nélkül')}</strong><br>${m.sessionData.timestamp ? datumHu(m.sessionData.timestamp) : ''} · ${esc(steps[m.currentStep].name)}</div>
+        <button class="btn btn-purple" id="folytat">Folytatom</button>
+        <button class="btn btn-secondary" id="ujat">Új alkalmat kezdek</button>`);
+    document.getElementById('folytat').onclick = () => {
+        sessionData = m.sessionData; completedSteps = m.completedSteps;
+        mentesAktiv = true; tarBezar(); loadStep(m.currentStep, false);
+    };
+    document.getElementById('ujat').onclick = () => {
+        if (!m.sessionData.alkalomMentve && !confirm('A félbehagyott alkalom adatai törlődnek. Új alkalmat kezdesz?')) return;
+        mentesAktiv = true; aktualisTorles(); tarBezar(); mutatKorabbiak();
+    };
+}
+
+function jelszoKeres(utana, indulas = false) {
+    tarAblak(`<h3>🔒 Mentett alkalmak feloldása</h3>
+        <form id="jelszoForm" style="margin-top:16px">
+            <label for="jelszo1">Jelszó</label><input type="password" id="jelszo1" autocomplete="current-password">
+            <p id="tarHiba" role="alert" style="color:#b91c1c"></p>
+            <button class="btn btn-purple" id="jelszoOk">Feloldás</button>
+        </form>
+        <button class="btn btn-secondary" onclick="tarBezar()">${indulas ? 'Folytatás mentés nélkül' : '✖ Mégse'}</button>
+        <button class="btn btn-secondary" onclick="elfelejtett()">Elfelejtettem a jelszót</button>`);
+    document.getElementById('jelszoForm').onsubmit = async ev => {
+        ev.preventDefault();
+        const g = document.getElementById('jelszoOk'); g.disabled = true; tarHiba('');
+        try { await Tarolo.felold(document.getElementById('jelszo1').value); }
+        catch (e) { g.disabled = false; tarHiba('Ez a jelszó nem egyezik. Próbáld újra.'); return; }
+        await utana();
+    };
+}
+
+async function elfelejtett() {
+    if (!confirm('Jelszó nélkül a mentett alkalmak nem nyithatók meg. Törlöd az ÖSSZES mentett alkalmat, hogy új jelszót adhass meg?')) return;
+    if (!confirm('Biztosan? Ez nem vonható vissza.')) return;
+    await Tarolo.mindentTorol();
+    sessionData.alkalomMentve = false; mentesAktiv = true; tarBezar(); mutatKorabbiak();
+}
+
+function jelszoBeallitas(utana) {
+    tarAblak(`<h3>🔐 Jelszó a mentett alkalmakhoz</h3>
+        <div class="info-box yellow" style="margin-top:16px">A mentések csak ezen az eszközön, titkosítva tárolódnak. Jegyezd fel a jelszót: ha elfelejted, a mentések nem állíthatók vissza. A mentéshez kérd a kliens beleegyezését.</div>
+        <form id="jelszoForm">
+            <label for="jelszo1">Új jelszó (legalább 8 karakter)</label><input type="password" id="jelszo1" autocomplete="new-password">
+            <label for="jelszo2">Új jelszó még egyszer</label><input type="password" id="jelszo2" autocomplete="new-password">
+            <p id="tarHiba" role="alert" style="color:#b91c1c"></p>
+            <button class="btn btn-purple" id="jelszoOk">Jelszó mentése</button>
+        </form>
+        <button class="btn btn-secondary" onclick="tarBezar()">✖ Mégse</button>`);
+    document.getElementById('jelszoForm').onsubmit = async ev => {
+        ev.preventDefault();
+        const a = document.getElementById('jelszo1').value, b = document.getElementById('jelszo2').value;
+        if (a.length < 8) { tarHiba('Legalább 8 karakter kell.'); return; }
+        if (a !== b) { tarHiba('A két jelszó nem egyezik.'); return; }
+        const g = document.getElementById('jelszoOk'); g.disabled = true;
+        try { await Tarolo.jelszoBeallit(a); } catch (e) { g.disabled = false; tarHiba('A jelszót nem sikerült menteni ezen az eszközön.'); return; }
+        mentesMost();
+        await utana();
+    };
+}
+
+function kellKulcs(utana) {
+    if (!Tarolo.elerheto() || !window.crypto || !crypto.subtle) { alert('Ebben az ablakban a mentés nem érhető el. Nyisd meg a programot a webcíméről.'); return; }
+    if (Tarolo.nyitva()) utana();
+    else if (Tarolo.vanJelszo()) jelszoKeres(utana);
+    else jelszoBeallitas(utana);
+}
+
+function alkalomMentese() {
+    if (!nevKulcs(sessionData.clientName)) { alert('Előbb írd be a kliens nevét vagy kódját a Ráhangolódás lépésnél.'); return; }
+    kellKulcs(async () => {
+        if (!sessionData.timestamp) sessionData.timestamp = new Date().toISOString();
+        try {
+            await Tarolo.alkalomMent({ id: sessionData.id, datum: sessionData.timestamp, mentve: new Date().toISOString(), adat: { ...sessionData, alkalomMentve: true } });
+            sessionData.alkalomMentve = true;
+            mentesMost(); tarBezar();
+            alert('✅ Az alkalom elmentve. Ha még módosítasz rajta, mentsd el újra.');
+        } catch (e) { alert('⚠️ A mentés nem sikerült. Töltsd le a kezelői dokumentációt, hogy az adatok megmaradjanak.'); }
+    });
+}
+
+function alkalomSor(a) {
+    const m = a.adat.measurements;
+    return `<div class="alkalom"><strong>${datumHu(a.datum)}</strong> · ${esc(m.initial || '–')} → ${esc(m.final || '–')}
+        <button class="btn btn-secondary btn-kicsi" onclick="alkalomMutat('${esc(a.id)}')">Megnyitás</button></div>`;
+}
+
+// A Ráhangolódás lépésnél a beírt névhez tartozó alkalmak
+async function mutatKorabbiak() {
+    if (!document.getElementById('korabbiak')) return;
+    let l = [];
+    if (Tarolo.nyitva() && nevKulcs(sessionData.clientName)) {
+        try { alkalomLista = await Tarolo.alkalmak(); } catch (e) { alkalomLista = []; }
+        l = alkalomLista.filter(a => a.id !== sessionData.id && nevKulcs(a.adat.clientName) === nevKulcs(sessionData.clientName));
+    }
+    const hely = document.getElementById('korabbiak');
+    if (hely) hely.innerHTML = l.length ? `<div class="info-box green"><strong>🗂️ ${l.length} korábbi alkalom</strong>${l.map(alkalomSor).join('')}</div>` : '';
+}
+
+function nyitKorabbiak() {
+    kellKulcs(async () => {
+        alkalomLista = await Tarolo.alkalmak();
+        const csoport = new Map();
+        alkalomLista.forEach(a => { const k = nevKulcs(a.adat.clientName); if (!csoport.has(k)) csoport.set(k, []); csoport.get(k).push(a); });
+        tarAblak(`<h3>🗂️ Korábbi alkalmak</h3>
+            ${[...csoport.values()].map(l => `<div class="summary-section"><h3>${esc(l[0].adat.clientName)}</h3>${l.map(alkalomSor).join('')}
+                <button class="btn btn-purple btn-kicsi" onclick="klienssel('${esc(l[0].id)}')">Új alkalom ezzel a klienssel</button></div>`).join('') || '<div class="info-box blue" style="margin-top:16px">Még nincs mentett alkalom. Az alkalom végén a „🗂️ Alkalom mentése a korábbiak közé” gombbal menthetsz.</div>'}
+            <div class="summary-section"><h3>Beállítások</h3>
+                <button class="btn btn-download" onclick="masolatMentes()">💾 Biztonsági másolat letöltése</button>
+                <button class="btn btn-secondary" onclick="document.getElementById('masolatFajl').click()">📂 Másolat visszatöltése</button>
+                <input type="file" id="masolatFajl" accept=".json,application/json" style="display:none" onchange="masolatVissza(this.files[0])">
+                <button class="btn btn-secondary" onclick="jelszoBeallitas(nyitKorabbiak)">🔐 Jelszó módosítása</button>
+                <button class="btn btn-secondary" onclick="mindTorles()">🗑️ Összes korábbi alkalom törlése</button></div>
+            <button class="btn btn-primary" onclick="tarBezar()">✖ Bezárás</button>`);
+    });
+}
+
+function klienssel(id) {
+    const a = alkalomLista.find(x => x.id === id);
+    if (vanTartalom()) {
+        if (!sessionData.alkalomMentve && Object.keys(sessionData.answers).length && !confirm('A mostani, el nem mentett alkalom adatai elvesznek. Új alkalmat kezdesz?')) return;
+        aktualisTorles();
+    }
+    resetSession();
+    sessionData.clientName = a.adat.clientName;
+    tarBezar(); loadStep(0);
+}
+
+function alkalomMutat(id) {
+    const a = alkalomLista.find(x => x.id === id), d = a.adat, e = d.extra || {}, v = d.valasztasok || {}, t = d.temValues;
+    const sor = (c, x) => x ? `<div class="answer-display"><div class="answer-label">${esc(c)}</div><div class="answer-value" style="white-space:pre-line">${esc(x)}</div></div>` : '';
+    tarAblak(`<h3>${esc(d.clientName)} · ${datumHu(a.datum)}</h3>
+        <div class="info-box green" style="margin-top:16px">Kezdeti mérés: <strong>${esc(d.measurements.initial || '–')}</strong><br>Záró mérés: <strong>${esc(d.measurements.final || '–')}</strong><br>TEM: testi ${+t.Testi}% · érzelmi ${+t.Erzelmi}% · mentális ${+t.Mentalis}%</div>
+        ${sor('Kezelői megjegyzés', e.note)}
+        ${steps.filter(s => ![1, 2, 14, 21, 27].includes(s.id) && d.answers[s.id] !== 'Kihagyva').map(s => sor(s.name, d.answers[s.id])).join('')}
+        ${sor('Szükséglet', e.need)}${sor('Erőforrás', e.resource)}${sor('Kis lépés', e.smallStep)}
+        ${sor('Önelfogadás', (v.onelfogadas || []).join(', '))}${sor('Új választások', (v.ujValasztas || []).join(', '))}
+        ${sor('Pozitív gondolat', e.thought)}${sor('Otthoni feladatok', [e.task1, e.task2, e.task3].filter(Boolean).join('\n'))}
+        ${sor('Otthoni kérdések', (v.kerdesek || []).join('\n'))}
+        ${sor('Oldó szöveg', d.releasingTexts)}${sor('Integráló szöveg', d.integratingTexts)}
+        <button class="btn btn-secondary" onclick="alkalomTorles('${esc(a.id)}')">🗑️ Alkalom törlése</button>
+        <button class="btn btn-secondary" onclick="nyitKorabbiak()">🗂️ Összes korábbi alkalom</button>
+        <button class="btn btn-primary" onclick="tarBezar()">✖ Bezárás</button>`);
+}
+
+async function alkalomTorles(id) {
+    if (!confirm('Törlöd ezt az alkalmat? Ez nem vonható vissza.')) return;
+    await Tarolo.alkalomTorol(id);
+    if (sessionData.id === id) sessionData.alkalomMentve = false;
+    mutatKorabbiak(); nyitKorabbiak();
+}
+async function mindTorles() {
+    if (!confirm('Törlöd az ÖSSZES korábbi alkalmat? Ez nem vonható vissza.')) return;
+    await Tarolo.alkalmakTorol();
+    sessionData.alkalomMentve = false;
+    mutatKorabbiak(); nyitKorabbiak();
+}
+async function masolatMentes() {
+    const u = URL.createObjectURL(new Blob([await Tarolo.masolat()], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = u; a.download = 'ingas_masolat_' + sessionStamp().file + '.json';
+    document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(u); }, 1000);
+}
+async function masolatVissza(fajl) {
+    if (!fajl) return;
+    const szoveg = await fajl.text();
+    tarAblak(`<h3>📂 Másolat visszatöltése</h3>
+        <form id="jelszoForm" style="margin-top:16px"><label for="jelszo1">A másolat készítésekor használt jelszó</label><input type="password" id="jelszo1" autocomplete="off">
+        <p id="tarHiba" role="alert" style="color:#b91c1c"></p><button class="btn btn-purple">Visszatöltés</button></form>
+        <button class="btn btn-secondary" onclick="nyitKorabbiak()">✖ Mégse</button>`);
+    document.getElementById('jelszoForm').onsubmit = async ev => {
+        ev.preventDefault();
+        try {
+            const db = await Tarolo.visszatolt(szoveg, document.getElementById('jelszo1').value);
+            alert(`✅ ${db} alkalom visszatöltve.`); mutatKorabbiak(); nyitKorabbiak();
+        } catch (e) { tarHiba(e.message === 'jelszo' ? 'Ez a jelszó nem egyezik.' : 'Ez a fájl nem olvasható biztonsági másolatként.'); }
+    };
+}
+
+inditas();
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+    </script>
+</body>
+</html>
