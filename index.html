@@ -1119,18 +1119,48 @@ function generateReleasingText(){
   ]);
   sessionData.oldoKezi=false;
 }
+const nevelo=s=>(/^[aáeéiíoóöőuúüű]/i.test(s)?'az ':'a ')+s;
+const esFelsorol=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+', és '+l[l.length-1];
+// Hármasával (vagy kettesével) egy mondatba fűz, és váltogatja a mondatkezdést, hogy ne legyen gépies
+function csokorba(lista,egyutt,epitok){
+  const ki=[];
+  for(let i=0;i<lista.length;i+=egyutt) ki.push(epitok[(i/egyutt)%epitok.length](lista.slice(i,i+egyutt)));
+  return ki;
+}
+// Az integráló szöveg íve: megérkezés → az új gondolat → ami megtart → amit választok → az első lépés → lezárás
 function generateIntegratingText(){
   ensureExtra();
-  const e=sessionData.extra, R=rovidSzoveg(), elso=l=>R?l.slice(0,1):l, csakTeljes=l=>R?[]:l;
+  const e=sessionData.extra, R=rovidSzoveg(), elso=l=>R?l.slice(0,1):l, tiszta=m=>kisKezdo(m).replace(/\.$/,'');
+  // „Elég jó vagyok.” + „Szerethető vagyok.” → „elég jó és szerethető vagyok”
+  const hitek=mondatok('ujHit',24), vagyok=/^((?:(?! vagyok).)+) vagyok\.$/;
+  const hitReszek=[...csokorba(hitek.filter(m=>vagyok.test(m)).map(m=>kisKezdo(m.match(vagyok)[1])),4,[l=>felsorol(l)+' vagyok']),
+    ...hitek.filter(m=>!vagyok.test(m)).map(tiszta)];
+  const ujHit=elso(csokorba(hitReszek,R?1:2,[l=>'Egyre jobban érzem, hogy '+esFelsorol(l)+'.',l=>'Merem elhinni, hogy '+esFelsorol(l)+'.',l=>'Napról napra természetesebb, hogy '+esFelsorol(l)+'.']));
+  const letett=elfogadott(10).length&&mondatok('hiedelem',10).length||mondatok('fogadalom',19).length;
+  // egy erőforrásnál a saját mondata szól, többnél egy közös mondat
+  const ero=elfogadott(23).filter(x=>ADATOK.eroforras.opciok.some(o=>o.cimke===x&&o.mondat)).map(x=>nevelo(kisKezdo(x)));
+  const eroforras=ero.length<2?mondatok('eroforras',23):elso(csokorba(ero,3,[l=>'Velem van '+felsorol(l)+'.',l=>'Erőt ad '+felsorol(l)+'.',l=>'Megtart '+felsorol(l)+'.']));
+  const minta=/^Azt választom, hogy (.+)\.$/, valasztott=mondatok('ujValasztas','ujValasztas');
+  const valasztas=elso([...csokorba(valasztott.filter(m=>minta.test(m)).map(m=>m.match(minta)[1]),2,[l=>'Azt választom, hogy '+esFelsorol(l)+'.',l=>'Arra is igent mondok, hogy '+esFelsorol(l)+'.']),
+    ...valasztott.filter(m=>!minta.test(m))]);
+  const regiMinta=elfogadott(17).some(x=>ADATOK.szabotazs.opciok.some(o=>o.cimke===x&&o.mondat));
+  const terulet=osszevon(mondatok('eletterulet',3,'mondat2'),/^Kis lépést teszek (.+)\.$/,l=>'Kis lépést teszek '+felsorol(l)+'.',4);
+  const feny=/^(.+) fény vesz körül\.$/, szinek=ADATOK.szinek.opciok.filter(o=>elfogadott(25).includes(o.cimke)&&o.mondat);
+  const fenyek=csokorba(szinek.filter(o=>feny.test(o.mondat)),3,[l=>{
+    const jelentes=l.map(o=>(o.cimke.match(/\((.+)\)/)||[])[1]).filter(Boolean).map(x=>nevelo(x==='tisztítás'?'megtisztulás':x));
+    return 'Elképzelem, hogy '+felsorol(l.map(o=>kisKezdo(o.mondat.match(feny)[1])))+' fény vesz körül'+(jelentes.length?': '+felsorol(jelentes)+' fénye':'')+'.';
+  }]).map((m,i)=>i?m.replace('Elképzelem, hogy ','Látom, ahogy '):m);
+  const kristalyok=osszevon(mondatok('kristaly',26),/^(.+) támogat\.$/,l=>(fenyek.length?'Közben '+felsorol(l.map(kisKezdo)):felsorol(l.map((x,i)=>i?kisKezdo(x):x)))+' támogat.',4);
   sessionData.integratingTexts=szovegEpit([
-    ['Itt vagyok, a jelenben.','Érzem a talpamat a talajon.'],
-    elso(mondatok('ujHit',24)),
-    [...elso(mondatok('eroforras',23)), e.resource?'Ami már megvan bennem: '+endDot(kisKezdo(e.resource)):'', e.resource?'Erre támaszkodom.':''],
-    elso(osszevon(mondatok('ujValasztas','ujValasztas'),/^Azt választom, hogy (.+)\.$/,l=>'Azt választom, hogy '+hogyFelsorol(l)+'.',R?1:2)),
-    [...(R&&e.smallStep?()=>[]:elso)(osszevon(mondatok('eletterulet',3,'mondat2'),/^Kis lépést teszek (.+)\.$/,l=>'Kis lépést teszek '+felsorol(l)+'.',3)), e.smallStep?'Az első kis lépésem: '+endDot(kisKezdo(e.smallStep)):''],
-    csakTeljes([...osszevon(mondatok('szinek',25),/^(.+) fény vesz körül\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' fény vesz körül.',3),
-      ...osszevon(mondatok('kristaly',26),/^(.+) támogat\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' támogat.',3)]),
-    ['Ez az új már az enyém.',R?'':'Minden lélegzettel természetesebb.','Biztonságban vagyok, és nyitott vagyok az új lehetőségekre.']
+    ['Itt vagyok, a jelenben.','Érzem a talpamat a talajon, és nyugodtan lélegzem.'],
+    [letett&&ujHit.length?'Amit letettem, annak a helyére most új gondolat kerül.':'',...ujHit],
+    [...eroforras, e.resource?'Ami már megvan bennem: '+endDot(kisKezdo(e.resource)):'',
+      eroforras.length||e.resource?(ero.length>1||(eroforras.length&&e.resource)?'Ezekre a nehezebb napokon is támaszkodhatok.':'Erre a nehezebb napokon is támaszkodhatok.'):''],
+    [!R&&regiMinta&&valasztas.length&&!elfogadott('ujValasztas').includes('Megállok')?'Amikor a régi szokás jelentkezik, megállok egy lélegzetre.':'',...valasztas],
+    [...(R&&e.smallStep?[]:terulet), e.smallStep?(terulet.length&&!R?'Az első ez lesz: ':'Az első kis lépésem: ')+endDot(kisKezdo(e.smallStep)):'',
+      terulet.length||e.smallStep?'Ennyi most elég.':''],
+    R?[]:[...fenyek,...kristalyok],
+    [ujHit.length||eroforras.length||valasztas.length||e.resource||e.smallStep?'Ezt magammal viszem a mindennapjaimba.':'',R?'':'A saját tempómban haladok.','Biztonságban vagyok, és nyitott szívvel lépek tovább.']
   ]);
   sessionData.integraloKezi=false;
 }
