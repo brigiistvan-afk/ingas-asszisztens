@@ -2,7 +2,7 @@
    cimke:       ami a táblán látszik
    szin:        a körcikk színe
    mondat:      ami a felolvasandó szövegbe (vagy a feladatok közé) kerül
-   mondat2:     csak az életterületeknél: az integráló szöveg mondata
+   mondat2:     az életterületeknél az integráló szöveg mondata, az önakadályozásnál a megengedő mondat
    emlekezteto: csak a kezelőnek megjelenő figyelmeztetés
    Az idézőjelek és a sorvégi vesszők maradjanak a helyükön. */
 const ADATOK = {
@@ -266,41 +266,41 @@ const ADATOK = {
   szerepek: {
     cim: "Életszerepek",
     opciok: [
-      { cimke: "Szülő", szin: "#fecaca" },
-      { cimke: "Gyermek", szin: "#fed7aa" },
-      { cimke: "Társ/Házastárs", szin: "#fbcfe8" },
-      { cimke: "Dolgozó/Szakember", szin: "#bfdbfe" },
-      { cimke: "Barát", szin: "#bbf7d0" },
-      { cimke: "Vezető", szin: "#fde68a" },
-      { cimke: "Tanuló", szin: "#e9d5ff" },
-      { cimke: "Alkotó/Művész", szin: "#a7f3d0" },
-      { cimke: "Gondoskodó", szin: "#fca5a5" },
-      { cimke: "Áldozat", szin: "#fcd5d5" },
-      { cimke: "Megmentő", szin: "#d9f99d" },
-      { cimke: "Hős", szin: "#fef3c7" },
-      { cimke: "Tanár/Segítő", szin: "#ddd6fe" },
-      { cimke: "Testvér", szin: "#c7d2fe" },
-      { cimke: "Közösségi tag", szin: "#99f6e4" }
+      { cimke: "Szülő", szin: "#fecaca", mondat: "Ezt szülőként is megéltem." },
+      { cimke: "Gyermek", szin: "#fed7aa", mondat: "Ezt gyermekként is megéltem." },
+      { cimke: "Társ/Házastárs", szin: "#fbcfe8", mondat: "Ezt társként is megéltem." },
+      { cimke: "Dolgozó/Szakember", szin: "#bfdbfe", mondat: "Ezt a hivatásomban is megéltem." },
+      { cimke: "Barát", szin: "#bbf7d0", mondat: "Ezt barátként is megéltem." },
+      { cimke: "Vezető", szin: "#fde68a", mondat: "Ezt vezetőként is megéltem." },
+      { cimke: "Tanuló", szin: "#e9d5ff", mondat: "Ezt tanulóként is megéltem." },
+      { cimke: "Alkotó/Művész", szin: "#a7f3d0", mondat: "Ezt alkotóként is megéltem." },
+      { cimke: "Gondoskodó", szin: "#fca5a5", mondat: "Ezt gondoskodóként is megéltem." },
+      { cimke: "Áldozat", szin: "#fcd5d5", mondat: "Ezt áldozatként is megéltem." },
+      { cimke: "Megmentő", szin: "#d9f99d", mondat: "Ezt megmentőként is megéltem." },
+      { cimke: "Hős", szin: "#fef3c7", mondat: "Ezt hősként is megéltem." },
+      { cimke: "Tanár/Segítő", szin: "#ddd6fe", mondat: "Ezt segítőként is megéltem." },
+      { cimke: "Testvér", szin: "#c7d2fe", mondat: "Ezt testvérként is megéltem." },
+      { cimke: "Közösségi tag", szin: "#99f6e4", mondat: "Ezt egy közösség tagjaként is megéltem." }
     ]
   },
   szabotazs: {
     cim: "Önakadályozó Minták",
     opciok: [
-      { cimke: "Halogatás", szin: "#fca5a5" },
-      { cimke: "Túlvállalás", szin: "#fed7aa" },
-      { cimke: "Megfelelési kényszer", szin: "#fde68a" },
-      { cimke: "Önkritika", szin: "#fcd5d5" },
-      { cimke: "Félelem a sikertől", szin: "#fecaca" },
-      { cimke: "Kudarcra ítélés", szin: "#fecdd3" },
-      { cimke: "Segítség elutasítása", szin: "#fef3c7" },
-      { cimke: "Kétkedés", szin: "#e5e7eb" },
-      { cimke: "Hirtelen cselekvés", szin: "#fed7aa" },
-      { cimke: "Félbehagyás", szin: "#fca5a5" },
-      { cimke: "Tétlenség", szin: "#d1d5db" },
-      { cimke: "Önfeladás", szin: "#fcd5d5" },
-      { cimke: "Összehasonlítás", szin: "#fecaca" },
-      { cimke: "Érzelmi kimerülés", szin: "#fed7aa" },
-      { cimke: "Kapcsolatok rontása", szin: "#fca5a5" }
+      { cimke: "Halogatás", szin: "#fca5a5", mondat: "Felismerem, hogy időnként elhalasztom, ami fontos nekem.", mondat2: "Megengedem magamnak, hogy a saját tempómban elkezdjem." },
+      { cimke: "Túlvállalás", szin: "#fed7aa", mondat: "Felismerem, hogy időnként többet vállalok, mint amennyit szeretnék.", mondat2: "Megengedem magamnak, hogy annyit vállaljak, amennyi jólesik." },
+      { cimke: "Megfelelési kényszer", szin: "#fde68a", mondat: "Felismerem, hogy időnként mások elvárásait helyezem előre.", mondat2: "Megengedem magamnak, hogy a saját szükségleteimet is figyelembe vegyem." },
+      { cimke: "Önkritika", szin: "#fcd5d5", mondat: "Felismerem, hogy időnként szigorú vagyok magammal.", mondat2: "Megengedem magamnak, hogy kedvesen beszéljek magammal." },
+      { cimke: "Félelem a sikertől", szin: "#fecaca", mondat: "Felismerem, hogy időnként tartok a sikertől.", mondat2: "Megengedem magamnak, hogy örüljek annak, ami sikerül." },
+      { cimke: "Kudarcra ítélés", szin: "#fecdd3", mondat: "Felismerem, hogy időnként előre kudarcot várok.", mondat2: "Megengedem magamnak, hogy esélyt adjak magamnak." },
+      { cimke: "Segítség elutasítása", szin: "#fef3c7", mondat: "Felismerem, hogy időnként egyedül cipelem a terhet.", mondat2: "Megengedem magamnak, hogy elfogadjam a segítséget." },
+      { cimke: "Kétkedés", szin: "#e5e7eb", mondat: "Felismerem, hogy időnként kételkedem magamban.", mondat2: "Megengedem magamnak, hogy bízzak a döntéseimben." },
+      { cimke: "Hirtelen cselekvés", szin: "#fed7aa", mondat: "Felismerem, hogy időnként elhamarkodva cselekszem.", mondat2: "Megengedem magamnak, hogy megálljak egy lélegzetre." },
+      { cimke: "Félbehagyás", szin: "#fca5a5", mondat: "Felismerem, hogy időnként félbehagyom, amit elkezdtem.", mondat2: "Megengedem magamnak, hogy kis lépésekben haladjak." },
+      { cimke: "Tétlenség", szin: "#d1d5db", mondat: "Felismerem, hogy időnként kivárok, amikor léphetnék.", mondat2: "Megengedem magamnak, hogy megtegyem az első kis lépést." },
+      { cimke: "Önfeladás", szin: "#fcd5d5", mondat: "Felismerem, hogy időnként háttérbe szorítom magam.", mondat2: "Megengedem magamnak, hogy helyet adjak önmagamnak." },
+      { cimke: "Összehasonlítás", szin: "#fecaca", mondat: "Felismerem, hogy időnként másokhoz mérem magam.", mondat2: "Megengedem magamnak, hogy a saját utamat járjam." },
+      { cimke: "Érzelmi kimerülés", szin: "#fed7aa", mondat: "Felismerem, hogy időnként a végsőkig hajtom magam.", mondat2: "Megengedem magamnak, hogy időben megpihenjek." },
+      { cimke: "Kapcsolatok rontása", szin: "#fca5a5", mondat: "Felismerem, hogy időnként eltávolítom, aki közel van hozzám.", mondat2: "Megengedem magamnak, hogy közel engedjem, aki jó hozzám." }
     ]
   },
   haszon: {
@@ -691,3 +691,125 @@ const KERDESEK = [
     { kulcsszo: "Ünnep", kerdes: "Mit ünnepelhetek ma?" }
   ] }
 ];
+
+/* Lehetséges összefüggések. Akkor jelenik meg a kérdés, ha mindkét csoportból van a kliens által megerősített válasz
+   (a szám a lépés száma). A mondatok csak akkor kerülnek a szövegbe, ha a kliens az összefüggésre is igent mond. */
+const OSSZEFUGGESEK = [
+  { id: "megfeleles-tulvallalas", csoportok: [{"17":["Túlvállalás"]},{"17":["Megfelelési kényszer"]}],
+    kerdes: "Lehet, hogy a megfelelés miatt vállalsz többet, mint amennyit szeretnél?",
+    mondat: "Felismerem, hogy időnként a megfelelés miatt többet vállalok, mint amennyit szeretnék.",
+    megenged: "Megengedem magamnak, hogy a saját szükségleteimet is figyelembe vegyem." },
+  { id: "felelem-megfeleles", csoportok: [{"17":["Megfelelési kényszer"]},{"4":["Félelem/Szorongás"],"5":["Félelem/Aggodalom"]}],
+    kerdes: "Lehet, hogy mások véleményétől tartva igyekszel megfelelni?",
+    mondat: "Felismerem, hogy időnként mások véleményétől tartva igyekszem megfelelni.",
+    megenged: "Megengedem magamnak, hogy a saját véleményem is számítson." },
+  { id: "kudarc-halogatas", csoportok: [{"17":["Halogatás"]},{"10":["Mindig kudarcot vallok"],"17":["Kudarcra ítélés"]}],
+    kerdes: "Lehet, hogy azért halogatsz, mert tartasz a kudarctól?",
+    mondat: "Felismerem, hogy időnként a kudarctól tartva halogatok.",
+    megenged: "Megengedem magamnak, hogy hibázva is tanuljak." },
+  { id: "tokeletes-halogatas", csoportok: [{"15":["Tökéletességre törekvés"]},{"17":["Halogatás","Félbehagyás"]}],
+    kerdes: "Lehet, hogy azért állsz meg, mert tökéletesen szeretnéd csinálni?",
+    mondat: "Felismerem, hogy időnként a tökéletesre várva megállok.",
+    megenged: "Megengedem magamnak, hogy az elég jó is elég legyen." },
+  { id: "siker-megallas", csoportok: [{"10":["Veszélyes a siker"],"17":["Félelem a sikertől"]},{"17":["Halogatás","Félbehagyás","Tétlenség"]}],
+    kerdes: "Lehet, hogy éppen a siker közelében állsz meg?",
+    mondat: "Felismerem, hogy időnként a siker közelében megállok.",
+    megenged: "Megengedem magamnak, hogy biztonságban érezzem magam a sikerben." },
+  { id: "kevesnek-szigor", csoportok: [{"10":["Nem vagyok elég jó","Nem vagyok tehetséges"]},{"17":["Önkritika","Összehasonlítás"]}],
+    kerdes: "Lehet, hogy azért vagy szigorú magaddal, mert kevésnek érzed magad?",
+    mondat: "Felismerem, hogy időnként kevésnek érzem magam, és ezért szigorú vagyok magammal.",
+    megenged: "Megengedem magamnak, hogy észrevegyem a saját értékeimet." },
+  { id: "bizalom-segitseg", csoportok: [{"10":["Nem bízhatok senkiben"],"19":["Nem bízom meg senkiben","Egyedül vagyok biztonságban"]},{"17":["Segítség elutasítása"]}],
+    kerdes: "Lehet, hogy azért nem kérsz segítséget, mert nehéz megbíznod másokban?",
+    mondat: "Felismerem, hogy időnként egyedül cipelem a terhet, mert nehéz bizalmat adnom.",
+    megenged: "Megengedem magamnak, hogy lépésenként bizalmat adjak." },
+  { id: "egyedul-kimerules", csoportok: [{"10":["Mindent egyedül kell megoldanom"],"19":["Mindig erősnek kell lennem"]},{"17":["Érzelmi kimerülés","Túlvállalás"]}],
+    kerdes: "Lehet, hogy azért fáradsz el, mert mindent egyedül viszel?",
+    mondat: "Felismerem, hogy időnként elfáradok, mert mindent egyedül viszek.",
+    megenged: "Megengedem magamnak, hogy megosszam a terheket." },
+  { id: "magany-tavolsag", csoportok: [{"4":["Magány"],"5":["Elhagyatottság"]},{"15":["Érzelmi távolságtartás"],"17":["Kapcsolatok rontása"]}],
+    kerdes: "Lehet, hogy azért húzódsz vissza, mert tartasz a csalódástól?",
+    mondat: "Felismerem, hogy időnként a csalódástól tartva visszahúzódom.",
+    megenged: "Megengedem magamnak, hogy közelebb engedjek valakit, akiben bízom." },
+  { id: "harag-elfojtas", csoportok: [{"4":["Harag/Düh","Elfojtott düh"],"5":["Harag/Düh","Befelé fordított düh"]},{"15":["Elfojtás"],"19":["Nem mutatok érzelmeket","Mindig csendben maradok"]}],
+    kerdes: "Lehet, hogy magadban tartod a haragodat?",
+    mondat: "Felismerem, hogy időnként magamban tartom a haragomat.",
+    megenged: "Megengedem magamnak, hogy nyugodtan kimondjam, ami zavar." },
+  { id: "buntudat-onfeladas", csoportok: [{"4":["Bűntudat"],"5":["Bűntudat"]},{"17":["Önfeladás","Túlvállalás"],"19":["Mindig áldozatot hozok"]}],
+    kerdes: "Lehet, hogy bűntudatból teszed magad háttérbe?",
+    mondat: "Felismerem, hogy időnként bűntudatból háttérbe szorítom magam.",
+    megenged: "Megengedem magamnak, hogy jó szívvel gondoskodjak magamról." },
+  { id: "felelem-iranyitas", csoportok: [{"4":["Félelem/Szorongás"],"5":["Félelem/Aggodalom"]},{"15":["Irányítás"],"18":["Irányítás megtartása"]}],
+    kerdes: "Lehet, hogy a félelem miatt szeretnél mindent kézben tartani?",
+    mondat: "Felismerem, hogy időnként a félelem miatt mindent kézben szeretnék tartani.",
+    megenged: "Megengedem magamnak, hogy rábízzak valamit másokra is." }
+];
+
+/* Kérdésajánlás: lépés száma → megerősített válasz → a kérdés témája és kulcsszava */
+const AJANLASOK = {
+  4: {
+    "Félelem/Szorongás": ["Kapcsolatok:Biztonság","Erőforrások:Bátorság"],
+    "Harag/Düh": ["Érzések:Üzenet","Érzések:Segítség"],
+    "Szomorúság/Gyász": ["Érzések:Könnyebbség","Elengedés:Búcsú"],
+    "Öröm (elfojtott)": ["Öröm és értelem:Mai öröm","Öröm és értelem:Játék"],
+    "Szeretet (hiánya)": ["Kapcsolatok:Így szeress","Önértékelés:Szeretem"],
+    "Bizalom (hiánya)": ["Új választások:Bizalom","Kapcsolatok:Biztonság"],
+    "Bűntudat": ["Elengedés:Más terhe","Önértékelés:Jó barát"],
+    "Szégyen": ["Önértékelés:Értékem","Érzések:Megosztás"],
+    "Vágy/Hiány": ["Önismeret:Vágyam"],
+    "Érzelmi zsibbadás": ["Érzések:Színe","Test:Otthon"],
+    "Fájdalom": ["Érzések:Gyengédség","Erőforrások:Átsegített"],
+    "Féltékenység": ["Kapcsolatok:Biztonság","Kapcsolatok:Így szeress"],
+    "Tehetetlenség": ["Új választások:Kis lépés","Erőforrások:Erősség"],
+    "Elfojtott düh": ["Kapcsolatok:Kimondom","Érzések:Nevet adok"],
+    "Magány": ["Erőforrások:Mellettem","Kapcsolatok:Figyelnek rám"]
+  },
+  5: {
+    "Harag/Düh": ["Érzések:Üzenet","Érzések:Segítség"],
+    "Szomorúság/Bánat": ["Érzések:Könnyebbség","Érzések:Gyengédség"],
+    "Félelem/Aggodalom": ["Kapcsolatok:Biztonság","Erőforrások:Bátorság"],
+    "Bűntudat": ["Elengedés:Más terhe","Önértékelés:Jó barát"],
+    "Szégyen": ["Önértékelés:Értékem","Érzések:Megosztás"],
+    "Feszültség": ["Test:Lazítás","Érzések:Nyugalom"],
+    "Irigység": ["Önismeret:Vágyam","Öröm és értelem:Hála"],
+    "Elhagyatottság": ["Erőforrások:Mellettem","Kapcsolatok:Figyelnek rám"],
+    "Reménytelenség": ["Erőforrások:Átsegített","Jövőkép:Első jel"],
+    "Csalódottság": ["Új választások:Új esély","Elengedés:Felszabadul"],
+    "Kishitűség": ["Erőforrások:Képesség","Önismeret:Büszkeség"],
+    "Befelé fordított düh": ["Kapcsolatok:Kimondom","Érzések:Nevet adok"],
+    "Megkeseredés": ["Elengedés:Köszönet","Öröm és értelem:Mai öröm"]
+  },
+  10: {
+    "Nem vagyok elég jó": ["Önértékelés:Elég jó","Önértékelés:Értékem"],
+    "Nem érdemlem meg": ["Önértékelés:Megérdemlem","Önértékelés:Befogadom"],
+    "Nem vagyok szerethető": ["Önértékelés:Szeretem","Önismeret:Mások szeme"],
+    "Gyenge vagyok": ["Erőforrások:Bátorság","Erőforrások:Erősség"],
+    "Mindig kudarcot vallok": ["Erőforrások:Megoldottam","Új választások:Új esély"],
+    "Veszélyes a siker": ["Önértékelés:Siker","Jövőkép:Kíváncsiság"],
+    "Nem lehetek boldog": ["Öröm és értelem:Mai öröm","Jövőkép:Gyakoribb"],
+    "Nem vagyok tehetséges": ["Erőforrások:Könnyen megy","Erőforrások:Képesség"],
+    "Sosem változhatok": ["Önismeret:Változás","Önértékelés:Fejlődés"],
+    "Mindent egyedül kell megoldanom": ["Erőforrások:Támogatás","Erőforrások:Mellettem"],
+    "Veszélyes kifejezni magam": ["Kapcsolatok:Kimondom","Önértékelés:Megmutatom"],
+    "Mindig beteg vagyok": ["Test:Mit kér","Test:Frissesség"],
+    "Nem bízhatok senkiben": ["Kapcsolatok:Biztonság","Új választások:Bizalom"],
+    "A pénz rossz": ["Önértékelés:Megérdemlem"]
+  },
+  17: {
+    "Halogatás": ["Új választások:Kis lépés","Jövőkép:Kis mag"],
+    "Túlvállalás": ["Kapcsolatok:Határ","Új választások:Nem"],
+    "Megfelelési kényszer": ["Új választások:Szabadság","Kapcsolatok:Önmagam","Önértékelés:Megmutatom"],
+    "Önkritika": ["Önértékelés:Jó barát","Önértékelés:Kedves nézés"],
+    "Félelem a sikertől": ["Önértékelés:Siker","Jövőkép:Kíváncsiság"],
+    "Kudarcra ítélés": ["Új választások:Új esély","Erőforrások:Megoldottam"],
+    "Segítség elutasítása": ["Erőforrások:Támogatás","Kapcsolatok:Kérés"],
+    "Kétkedés": ["Új választások:Bizalom","Erőforrások:Erősség"],
+    "Hirtelen cselekvés": ["Érzések:Segítség","Új választások:Másképp"],
+    "Félbehagyás": ["Új választások:Kis lépés","Önértékelés:Fejlődés"],
+    "Tétlenség": ["Új választások:Kipróbálom","Jövőkép:Kis mag"],
+    "Önfeladás": ["Kapcsolatok:Önmagam","Önismeret:Figyelem"],
+    "Összehasonlítás": ["Önértékelés:Értékem","Önismeret:Büszkeség"],
+    "Érzelmi kimerülés": ["Test:Pihenés","Erőforrások:Feltöltődés"],
+    "Kapcsolatok rontása": ["Kapcsolatok:Vágyott","Kapcsolatok:Biztonság"]
+  }
+};

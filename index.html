@@ -297,6 +297,8 @@
             .tem-elrendezes .wheel-wrap svg { max-width: min(520px, 60vh); }
             .tem-elrendezes .slider-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 0; }
         }
+        .kerdes-sor button.hozzaad { background: #9333ea; color: white; border-radius: 8px; }
+        textarea.generated-text { width: 100%; font-size: 1rem; margin: 8px 0; resize: none; overflow: hidden; }
         .igen-nem { grid-template-columns: 1fr 1fr; margin-top: 8px; }
         .kulcsszo { display: block; font-weight: 800; margin-bottom: 2px; }
         .diagram-grid.lista .diagram-button { font-weight: 500; }
@@ -692,7 +694,7 @@ function showFinalResults() {
     const initial = pct(sessionData.measurements.initial), final = pct(sessionData.measurements.final);
     const valtozas = initial === null || final === null ? 'N/A'
         : initial === final ? 'Nincs változás'
-        : initial > final ? `-${initial - final}% 📉 Csökkenés` : `+${final - initial}% 📈 Növekedés`;
+        : initial > final ? `${initial - final} százalékpont csökkenés 📉` : `${final - initial} százalékpont növekedés 📈`;
     
     card.innerHTML = `
         <h2>🙏 Kezelés Lezárása</h2>
@@ -1042,44 +1044,62 @@ function osszevon(lista,minta,epit,egyutt){
   for(let i=0;i<reszek.length;i+=egyutt) ki.push(epit(reszek.slice(i,i+egyutt)));
   return ki.concat(kulon);
 }
+// A két megerősített válasz közötti lehetséges összefüggések (a szabályok az adatok.js fájlban vannak)
+function talaltOsszefuggesek(){
+  return OSSZEFUGGESEK.filter(o=>o.csoportok.every(cs=>Object.keys(cs).some(l=>elfogadott(l).some(x=>cs[l].includes(x)))));
+}
+function igazoltOsszefuggesek(){return talaltOsszefuggesek().filter(o=>(sessionData.osszefugg||{})[o.id]===true);}
+const rovidSzoveg=()=>sessionData.szovegHossz==='rovid';
 function generateReleasingText(){
   ensureExtra();
-  const e=sessionData.extra;
+  const e=sessionData.extra, R=rovidSzoveg(), elso=l=>R?l.slice(0,1):l, csakTeljes=l=>R?[]:l;
   const erzes=mondatok('erzelem',5).length?mondatok('erzelem',5):mondatok('erzelmGyoker',4);
   const haszon=mondatok('haszon',18), kapcsolat=mondatok('kapcsolat',8);
   let elfogad=osszevon(mondatok('onelfogadas','onelfogadas'),/^Elfogadom, hogy ([^,]+)\.$/,l=>'Elfogadom, hogy '+hogyFelsorol(l)+'.',2);
   elfogad=osszevon(elfogad,/^Elfogadom ([^,]+)\.$/,l=>'Elfogadom '+felsorol(l)+'.',3);
+  // amit egy megerősített összefüggés már kimond, azt külön nem ismételjük
+  const ossz=igazoltOsszefuggesek(), lefedett=new Set(ossz.flatMap(o=>o.csoportok.flatMap(cs=>cs[17]||[])));
+  const onakadaly=ADATOK.szabotazs.opciok.filter(o=>elfogadott(17).includes(o.cimke)&&!lefedett.has(o.cimke));
+  const felismer=elso([...ossz.map(o=>o.mondat),
+    ...osszevon(onakadaly.map(o=>o.mondat).filter(Boolean),/^Felismerem, hogy időnként (.+)\.$/,l=>'Felismerem, hogy időnként '+hogyFelsorol(l)+'.',2)]);
+  const megenged=elso(osszevon([...ossz.map(o=>o.megenged),...onakadaly.map(o=>o.mondat2)].filter(Boolean),
+    /^Megengedem magamnak, hogy (.+)\.$/,l=>'Megengedem magamnak, hogy '+hogyFelsorol(l)+'.',R?1:2));
+  const hit=osszevon(mondatok('hiedelem',10),/^Leteszem azt a régi hitet, hogy (.+)\.$/,l=>'Leteszem azt a régi hitet, hogy '+hogyFelsorol(l)+'.',R?1:2);
+  const fogadalom=osszevon(mondatok('fogadalom',19),/^Elengedem azt a régi fogadalmat, hogy (.+)\.$/,l=>'Elengedem azt a régi fogadalmat, hogy '+hogyFelsorol(l)+'.',R?1:2);
   sessionData.releasingTexts=szovegEpit([
     ['Itt vagyok. A testem biztonságban van.','Lassan be- és kilélegzem.',
-      ...osszevon(mondatok('test',11),/^((?:(?! és ).)+) ellazul\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' ellazul.',3)],
-    elfogad,
-    e.need?['Amire most szükségem van: '+endDot(kisKezdo(e.need)),'Helyet adok neki magamban.']:[],
-    [...osszevon(erzes,/^Érzem magamban (.+)\.$/,l=>'Érzem magamban '+felsorol(l)+'.',3),
-      ...osszevon(mondatok('eletterulet',3),/^Ezt (.+) tapasztaltam\.$/,l=>'Ezt '+felsorol(l)+' tapasztaltam.',3),
+      ...csakTeljes(osszevon(mondatok('test',11),/^((?:(?! és ).)+) ellazul\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' ellazul.',3))],
+    elso(elfogad),
+    e.need?['Amire most szükségem van: '+endDot(kisKezdo(e.need)),R?'':'Helyet adok neki magamban.']:[],
+    e.szemelyes&&e.szemelyes.trim()?[endDot(e.szemelyes)]:[],
+    [...elso(osszevon(erzes,/^Érzem magamban (.+)\.$/,l=>'Érzem magamban '+felsorol(l)+'.',3)),
+      ...csakTeljes(osszevon(mondatok('eletterulet',3),/^Ezt (.+) tapasztaltam\.$/,l=>'Ezt '+felsorol(l)+' tapasztaltam.',3)),
+      ...csakTeljes(osszevon(mondatok('szerepek',16),/^Ezt (.+) is megéltem\.$/,l=>'Ezt '+felsorol(l)+' is megéltem.',3)),
       erzes.length>1?'Köszönöm, hogy jeleztek nekem.':erzes.length?'Köszönöm, hogy jelzett nekem.':''],
-    [kliensValasz(15)?'Eddig úgy védtem magam, ahogy tudtam.':'',
+    csakTeljes([kliensValasz(15)?'Eddig úgy védtem magam, ahogy tudtam.':'',
       ...osszevon(haszon,/^Ez a minta eddig (.+) adott nekem\.$/,l=>'Ez a minta eddig '+felsorol(l)+' adott nekem.',3),
-      haszon.length?'Mostantól új módon gondoskodom magamról.':''],
-    [...osszevon(kapcsolat,/^Visszaadom (.+), ami az övék?\.$/,l=>'Visszaadom '+felsorol(l)+', ami az '+(l.length>1||l[0]==='az őseimnek'?'övék':'övé')+'.',3),
-      kapcsolat.length?'Ami az enyém, azt viszem tovább.':''],
-    osszevon(mondatok('hiedelem',10),/^Leteszem azt a régi hitet, hogy (.+)\.$/,l=>'Leteszem azt a régi hitet, hogy '+hogyFelsorol(l)+'.',2),
-    osszevon(mondatok('fogadalom',19),/^Elengedem azt a régi fogadalmat, hogy (.+)\.$/,l=>'Elengedem azt a régi fogadalmat, hogy '+hogyFelsorol(l)+'.',2),
-    ['A régit a helyén hagyom.','Megengedem magamnak a változást.','Kilélegzem, és továbblépek.']
+      haszon.length?'Mostantól új módon gondoskodom magamról.':'']),
+    [...felismer,...megenged],
+    csakTeljes([...osszevon(kapcsolat,/^Visszaadom (.+), ami az övék?\.$/,l=>'Visszaadom '+felsorol(l)+', ami az '+(l.length>1||l[0]==='az őseimnek'?'övék':'övé')+'.',3),
+      kapcsolat.length?'Ami az enyém, azt viszem tovább.':'']),
+    elso(hit),
+    R&&hit.length?[]:elso(fogadalom),
+    ['A régit a helyén hagyom.',megenged.length?'':'Megengedem magamnak a változást.','Kilélegzem, és továbblépek.']
   ]);
   sessionData.oldoKezi=false;
 }
 function generateIntegratingText(){
   ensureExtra();
-  const e=sessionData.extra;
+  const e=sessionData.extra, R=rovidSzoveg(), elso=l=>R?l.slice(0,1):l, csakTeljes=l=>R?[]:l;
   sessionData.integratingTexts=szovegEpit([
     ['Itt vagyok, a jelenben.','Érzem a talpamat a talajon.'],
-    mondatok('ujHit',24),
-    [...mondatok('eroforras',23), e.resource?'Ami már megvan bennem: '+endDot(kisKezdo(e.resource)):'', e.resource?'Erre támaszkodom.':''],
-    osszevon(mondatok('ujValasztas','ujValasztas'),/^Azt választom, hogy (.+)\.$/,l=>'Azt választom, hogy '+hogyFelsorol(l)+'.',2),
-    [...osszevon(mondatok('eletterulet',3,'mondat2'),/^Kis lépést teszek (.+)\.$/,l=>'Kis lépést teszek '+felsorol(l)+'.',3), e.smallStep?'Az első kis lépésem: '+endDot(kisKezdo(e.smallStep)):''],
-    [...osszevon(mondatok('szinek',25),/^(.+) fény vesz körül\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' fény vesz körül.',3),
-      ...osszevon(mondatok('kristaly',26),/^(.+) támogat\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' támogat.',3)],
-    ['Ez az új már az enyém.','Minden lélegzettel természetesebb.','Biztonságban vagyok, és nyitott vagyok az új lehetőségekre.']
+    elso(mondatok('ujHit',24)),
+    [...elso(mondatok('eroforras',23)), e.resource?'Ami már megvan bennem: '+endDot(kisKezdo(e.resource)):'', e.resource?'Erre támaszkodom.':''],
+    elso(osszevon(mondatok('ujValasztas','ujValasztas'),/^Azt választom, hogy (.+)\.$/,l=>'Azt választom, hogy '+hogyFelsorol(l)+'.',R?1:2)),
+    [...(R&&e.smallStep?()=>[]:elso)(osszevon(mondatok('eletterulet',3,'mondat2'),/^Kis lépést teszek (.+)\.$/,l=>'Kis lépést teszek '+felsorol(l)+'.',3)), e.smallStep?'Az első kis lépésem: '+endDot(kisKezdo(e.smallStep)):''],
+    csakTeljes([...osszevon(mondatok('szinek',25),/^(.+) fény vesz körül\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' fény vesz körül.',3),
+      ...osszevon(mondatok('kristaly',26),/^(.+) támogat\.$/,l=>felsorol(l.map((x,i)=>i?kisKezdo(x):x))+' támogat.',3)]),
+    ['Ez az új már az enyém.',R?'':'Minden lélegzettel természetesebb.','Biztonságban vagyok, és nyitott vagyok az új lehetőségekre.']
   ]);
   sessionData.integraloKezi=false;
 }
@@ -1094,21 +1114,86 @@ function cimkeFrissites(s){
     if(s.ismeros&&s.ismeros[st.id]) s.ismeros[st.id]=s.ismeros[st.id].map(x=>t[x]||x);
   });
 }
-function ujraGeneral(melyik){
-  const kezi=melyik==='oldo'?sessionData.oldoKezi:sessionData.integraloKezi;
-  if(kezi&&!confirm('A kézzel javított szöveg felülíródik. Folytatod?'))return;
-  if(melyik==='oldo') generateReleasingText(); else generateIntegratingText();
+const SZOVEG={
+  oldo:{mezo:'releasingTexts',kezi:'oldoKezi',general:()=>generateReleasingText()},
+  integralo:{mezo:'integratingTexts',kezi:'integraloKezi',general:()=>generateIntegratingText()}
+};
+// A kézzel javított változatot újragenerálás előtt eltesszük, így később visszahozható
+function szovegUjra(melyik){
+  const s=SZOVEG[melyik];
+  if(sessionData[s.kezi]) (sessionData.keziSzoveg=sessionData.keziSzoveg||{})[melyik]=sessionData[s.mezo];
+  s.general();
+  ensureExtra(); sessionData.extra.reviewed=false;
+}
+function ujraGeneral(melyik){szovegUjra(melyik);loadStep(currentStep,false);}
+function keziVissza(melyik){
+  const s=SZOVEG[melyik], regi=sessionData.keziSzoveg[melyik];
+  if(sessionData[s.kezi]) sessionData.keziSzoveg[melyik]=sessionData[s.mezo]; else delete sessionData.keziSzoveg[melyik];
+  sessionData[s.mezo]=regi; sessionData[s.kezi]=true;
+  ensureExtra(); sessionData.extra.reviewed=false;
   loadStep(currentStep,false);
 }
+function keziGomb(melyik){
+  const k=(sessionData.keziSzoveg||{})[melyik];
+  return k&&k!==sessionData[SZOVEG[melyik].mezo]?`<button class="btn btn-secondary btn-kicsi" onclick="keziVissza('${melyik}')">↩️ Kézzel javított változat visszaállítása</button>`:'';
+}
+function hosszValaszto(){
+  const g=(k,f)=>`<button class="diagram-button${rovidSzoveg()===(k==='rovid')?' selected':''}" aria-pressed="${rovidSzoveg()===(k==='rovid')}" onclick="hosszValaszt('${k}')">${f}</button>`;
+  return `<p style="font-weight:600;color:#6b21a8">A szövegek hossza</p><div class="btn-grid igen-nem" style="margin-bottom:16px">${g('rovid','Rövid')}${g('teljes','Teljes')}</div>`;
+}
+function hosszValaszt(h){
+  if((sessionData.szovegHossz||'teljes')===h)return;
+  sessionData.szovegHossz=h;
+  szovegUjra('oldo'); szovegUjra('integralo');
+  loadStep(currentStep,false);
+}
+function szoSzam(t){return t.split(/\s+/).filter(x=>/\p{L}/u.test(x)).length;}
+// A támogató tagadás („nem válaszolok azonnal”) rendben van; csak az önmagát leértékelő és a végletes mondatot jelöljük
 function checkTextRules(t){
   const w=[];
-  const lines=t.split(/\n+/);
-  lines.forEach(l=>{
-    if(/(^|[^\p{L}])(nem|ne|soha|többé|sosem|nincs)(?!\p{L})/iu.test(l)) w.push('Tagadó szerkezet: "'+l.slice(0,60)+'"');
-    if(/megbocs[aá]t|feloldoz/i.test(l)) w.push('Megbocsátás helyett elfogadás: "'+l.slice(0,60)+'"');
-    if(l.split(/[.!?]/).filter(x=>x.trim()).length>2) w.push('Egy mondatban/sorban több gondolat: "'+l.slice(0,60)+'"');
+  t.split(/\n+/).forEach(l=>{
+    if(/^(Leteszem azt a régi hitet|Elengedem azt a régi fogadalmat), /.test(l)) return; // itt a régi mondat elengedése a cél
+    const idez='„'+l.slice(0,60)+(l.length>60?'…':'')+'”';
+    if(/(^|[^\p{L}])((nem|sem) (vagyok (elég|jó|szerethető|képes|tehetséges|értékes|fontos|méltó)|lehetek|érdemlem|érdemlek|tudok|tudom|bírom|bírok|sikerül|megy)|képtelen vagyok|semmit sem érek)(?!\p{L})/iu.test(l)) w.push('Magát leértékelő mondat lehet: '+idez);
+    else if(/(^|[^\p{L}])(soha|sosem|sohasem|örökre|mindig mindent)(?!\p{L})/iu.test(l)) w.push('Végletes szó, nézd át: '+idez);
+    if(/megbocs[aá]t|feloldoz/i.test(l)) w.push('Megbocsátás helyett elfogadás: '+idez);
+    if(l.split(/[.!?]/).filter(x=>x.trim()).length>2) w.push('Egy sorban több gondolat: '+idez);
   });
   return w;
+}
+function osszefuggesKerdesek(){
+  const l=talaltOsszefuggesek().slice(0,4), v=sessionData.osszefugg||{};
+  if(!l.length)return '';
+  return `<div class="info-box purple" style="margin-top:24px"><strong>🔗 Lehet, hogy ezek összefüggnek?</strong><br>Kérdezd meg a klienst. Csak az igen kerül a szövegbe.
+    ${l.map(o=>`<div class="alkalom" role="group"><p>${esc(o.kerdes)}</p><div class="btn-grid igen-nem">${[['Igen',true],['Nem',false]].map(([f,x])=>`<button class="diagram-button${v[o.id]===x?' selected':''}" aria-pressed="${v[o.id]===x}" onclick="osszefuggesValasz(this,'${o.id}',${x})">${f}</button>`).join('')}</div></div>`).join('')}</div>`;
+}
+function osszefuggesValasz(gomb,id,x){
+  (sessionData.osszefugg=sessionData.osszefugg||{})[id]=x;
+  gomb.parentElement.querySelectorAll('button').forEach(g=>{const ez=g===gomb;g.classList.toggle('selected',ez);g.setAttribute('aria-pressed',ez);});
+  refreshRelease();
+}
+// A megerősített válaszokhoz illő kérdések, a legtöbb válaszhoz kapcsolódók elöl
+function ajanlottKerdesek(){
+  const m=new Map();
+  [17,10,5,4].forEach(l=>elfogadott(l).forEach(c=>((AJANLASOK[l]||{})[c]||[]).forEach((h,i)=>{
+    const x=m.get(h)||{pont:0,ok:[]}; x.pont+=i?1:1.5; if(!x.ok.includes(c)) x.ok.push(c); m.set(h,x);
+  })));
+  return [...m].map(([h,x])=>{
+    const [t,k]=h.split(':'), tema=KERDESEK.find(q=>q.tema===t), q=tema&&tema.kerdesek.find(z=>z.kulcsszo===k);
+    return q&&{kerdes:q.kerdes,...x};
+  }).filter(Boolean).sort((a,b)=>b.pont-a.pont);
+}
+let ajanlasLista=[];
+function ajanlasBlokk(valasztott){
+  ajanlasLista=ajanlottKerdesek().filter(x=>!valasztott.includes(x.kerdes)).slice(0,5);
+  if(!ajanlasLista.length)return '';
+  return `<p style="margin-top:14px;font-weight:600">💡 Ajánlott kérdések</p>${ajanlasLista.map((x,i)=>`<div class="kerdes-sor"><span>${esc(x.kerdes)}<br><small style="color:#6b7280">${esc(x.ok.join(', '))}</small></span><button class="hozzaad" aria-label="Kérdés hozzáadása: ${esc(x.kerdes)}" title="Hozzáadás" onclick="ajanlottFelvesz(${i})">＋</button></div>`).join('')}`;
+}
+function ajanlottFelvesz(i){
+  const l=sessionData.valasztasok.kerdesek=sessionData.valasztasok.kerdesek||[];
+  if(l.length>=3){alert('Már 3 kérdést választottál. Előbb vegyél ki egyet a listából.');return;}
+  l.push(ajanlasLista[i].kerdes);
+  loadStep(28);
 }
 function renderRelease(){
   ensureExtra();
@@ -1116,19 +1201,35 @@ function renderRelease(){
   const e=sessionData.extra;
   card.innerHTML+=`
     ${kiegeszitoGomb('onelfogadas','💗 Önelfogadás tábla','openOnelfogadas()')}
+    ${osszefuggesKerdesek()}
     <div class="info-box blue" style="margin-top:24px"><strong>Szükségletek és belső erőforrások</strong> (a kliens saját szavaival, állító formában)<br><br>
-      <label>Amire most szüksége van (pl. biztonság, nyugalom):</label><input type="text" id="x_need" value="${esc(e.need)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.need=this.value">
+      <label>Amire most szüksége van (pl. biztonság, nyugalom):</label><input type="text" id="x_need" value="${esc(e.need)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.need=this.value;refreshRelease()">
       <label>Ami már megvan benne (erőforrás):</label><input type="text" id="x_res" value="${esc(e.resource)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.resource=this.value">
       <label>Egy kis lépés, ami most elég:</label><input type="text" id="x_step" value="${esc(e.smallStep)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.smallStep=this.value">
+      <label for="x_szem">A kliens saját gondolata (szó szerint kerül az oldó szövegbe, ha ő is jóváhagyta):</label><textarea id="x_szem" class="feladat" rows="2" oninput="sessionData.extra.szemelyes=this.value;refreshRelease()">${esc(e.szemelyes)}</textarea>
     </div>
     <div class="info-box green">✨ A lassú légzés és az ismétlés segíthet, hogy az új gondolat ismerősebb legyen. A feltárt válaszok közül csak az van a szövegben, amit a kliens is magáénak érez. Olvasd fel a szöveget lassan, mondatonként megállva. Az üres soroknál várjatok egy teljes be- és kilégzést.</div>
-    <div class="generated-text" id="releasePreview"></div>
+    ${hosszValaszto()}
+    <label for="releasePreview" style="font-weight:600;color:#6b21a8">Oldó szöveg (felolvasás előtt szerkeszthető)</label>
+    <textarea class="generated-text" id="releasePreview" oninput="sessionData.releasingTexts=this.value;sessionData.oldoKezi=true;szovegAllapot()"></textarea>
+    <p id="szovegAllapot" aria-live="polite" style="font-size:0.875rem;color:#6b7280"></p>
+    ${keziGomb('oldo')}
     <button class="btn btn-primary" onclick="ujraGeneral('oldo')">🔄 Szöveg frissítése a megadott adatokkal</button>
     <button class="btn btn-purple" onclick="nextStep()">Oldás befejezve ✨</button>`;
   refreshRelease();
 }
 function openOnelfogadas(){openKiegeszito('onelfogadas','Mit fogadjon el most magában a kliens?',()=>loadStep(22,false));}
-function refreshRelease(){if(!sessionData.oldoKezi)generateReleasingText();const el=document.getElementById('releasePreview');if(el)el.textContent=sessionData.releasingTexts;}
+function refreshRelease(){
+  if(!sessionData.oldoKezi)generateReleasingText();
+  const el=document.getElementById('releasePreview'); if(!el)return;
+  el.value=sessionData.releasingTexts;
+  szovegAllapot();
+}
+function szovegAllapot(){
+  const el=document.getElementById('releasePreview');
+  el.style.height='auto'; el.style.height=el.scrollHeight+4+'px';
+  document.getElementById('szovegAllapot').textContent=szoSzam(el.value)+' szó'+(sessionData.oldoKezi?' · Kézzel javítva. Az új válaszok a „Szöveg frissítése” gombbal kerülnek bele, a javított változat utána is visszahozható.':'');
+}
 function renderTexts(){
   ensureExtra();
   const card=document.getElementById('contentCard');
@@ -1143,13 +1244,14 @@ function renderTexts(){
     rows+=`<label style="display:block;margin:4px 0"><input type="checkbox" ${sessionData.clientInclude[k]?'checked':''} onchange="sessionData.clientInclude[${k}]=this.checked"> <strong>${esc(CLIENT_LABELS[k])}:</strong> ${esc(v)}</label>`;
   });
   card.innerHTML+=`
+    ${hosszValaszto()}
     <div class="summary-section"><h3>🔓 Oldó szöveg (szerkeszthető)</h3>
       <textarea id="relText" style="width:100%;min-height:200px;padding:10px" oninput="sessionData.releasingTexts=this.value;sessionData.oldoKezi=true;showWarn()">${esc(sessionData.releasingTexts)}</textarea>
-      <button class="btn btn-secondary btn-kicsi" onclick="ujraGeneral('oldo')">🔄 Újragenerálás a válaszokból</button></div>
+      <button class="btn btn-secondary btn-kicsi" onclick="ujraGeneral('oldo')">🔄 Újragenerálás a válaszokból</button>${keziGomb('oldo')}</div>
     <div class="summary-section"><h3>🌟 Integráló szöveg (szerkeszthető)</h3>
       <p style="margin-bottom:8px;color:#6b7280;font-size:0.875rem">Lassan olvasd fel, a kliens mondja utánad. Az üres soroknál lélegezzetek egyet.</p>
       <textarea id="intText" style="width:100%;min-height:200px;padding:10px" oninput="sessionData.integratingTexts=this.value;sessionData.integraloKezi=true;showWarn()">${esc(sessionData.integratingTexts)}</textarea>
-      <button class="btn btn-secondary btn-kicsi" onclick="ujraGeneral('integralo')">🔄 Újragenerálás a válaszokból</button></div>
+      <button class="btn btn-secondary btn-kicsi" onclick="ujraGeneral('integralo')">🔄 Újragenerálás a válaszokból</button>${keziGomb('integralo')}</div>
     <div class="info-box yellow" id="ruleWarn" style="margin-top:24px"></div>
     <div class="info-box blue"><strong>Otthoni rész a klienspéldányba</strong><br><br>
       <label>Pozitív gondolat (állító, jelen idejű):</label><input type="text" value="${esc(e.thought)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.thought=this.value">
@@ -1159,7 +1261,8 @@ function renderTexts(){
       <button class="btn btn-purple" onclick="openEszkozok()">🧰 Integrációs eszközök táblája</button></div>
     <div class="info-box blue"><strong>Kérdések otthonra (legfeljebb 3)</strong>
       ${(kerdesek.length?'<p style="margin:6px 0">Ezeket a kérdéseket kapja meg a kliens:</p>':'')+kerdesek.map((k,i)=>`<div class="kerdes-sor"><span>${i+1}. ${esc(k)}</span><button aria-label="Kérdés törlése: ${esc(k)}" title="Törlés" onclick="kerdesTorol(${i})">✖</button></div>`).join('')||'<br><small>Ha nem választasz, a klienspéldányba az eddigi három állandó kérdés kerül.</small>'}
-      <button class="btn btn-purple" onclick="openKerdesek()">❓ Lehetőségnyitó kérdések táblája</button></div>
+      ${ajanlasBlokk(kerdesek)}
+      <button class="btn btn-purple" style="margin-top:14px" onclick="openKerdesek()">❓ Lehetőségnyitó kérdések táblája (mind a 120)</button></div>
     <div class="info-box blue"><strong>Mi kerüljön a klienspéldányba?</strong><br><br>${rows||'Nincs még rögzített válasz.'}<br><small>Csak az szerepel itt, ami a kliensnek is ismerős. A 6., 7., 8. lépés, a mélyebb réteg és a minta haszna alapból ki van kapcsolva.</small></div>
     <div class="info-box blue"><strong>Kezelői megjegyzés (csak a kezelői lapra kerül)</strong><br>
       <textarea style="width:100%;min-height:90px;padding:10px;margin-top:6px" oninput="sessionData.extra.note=this.value">${esc(e.note)}</textarea></div>
@@ -1172,7 +1275,7 @@ function renderTexts(){
 function showWarn(){
   const el=document.getElementById('ruleWarn'); if(!el)return;
   const w=checkTextRules(sessionData.releasingTexts+'\n'+sessionData.integratingTexts);
-  el.innerHTML=w.length?'⚠️ <strong>Átnézendő mondatok (az 5 szabály szerint):</strong><ul>'+w.slice(0,8).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'✅ A szövegben nincs tagadó vagy túl hosszú szerkezet.';
+  el.innerHTML=w.length?'⚠️ <strong>Átnézendő mondatok (az 5 szabály szerint):</strong><ul>'+w.slice(0,8).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'✅ Nem találtam átnézendő mondatot.';
 }
 function pct(s){const n=parseInt(String(s||'').replace('%',''));return isNaN(n)?null:n;}
 function barSvg(a,b,sajat){
@@ -1222,7 +1325,7 @@ function downloadPractitioner(){
   <h2>Mérések</h2><p>A kliens saját értékelése (0–10): <strong>${sajatSzoveg(m)}</strong></p><p>Ingás mérés:</p><table><tr><th>Kezdő</th><th>Záró</th><th>Változás</th></tr><tr><td>${m.initial||'–'}</td><td>${m.final||'–'}</td><td>${i!=null&&f!=null?(i===f?'nincs változás':Math.abs(i-f)+' százalékpont '+(i>f?'csökkenés':'növekedés')):'–'}</td></tr></table>
   <p>TEM: testi ${t.Testi}% · érzelmi ${t.Erzelmi}% · mentális ${t.Mentalis}%</p>${barSvg(i,f)}
   <h2>Lépések válaszai</h2><table><tr><th>Lépés</th><th>Válasz (inga)</th><th>A kliensnek ismerős / beszélt róla</th><th>Klienspéldányban</th></tr>${rows}</table>
-  <h2>Szükségletek és erőforrások</h2><table><tr><th>Szükséglet</th><td>${esc(e.need)}</td></tr><tr><th>Erőforrás</th><td>${esc(e.resource)}</td></tr><tr><th>Kis lépés</th><td>${esc(e.smallStep)}</td></tr><tr><th>Önelfogadás</th><td>${esc((sessionData.valasztasok.onelfogadas||[]).join(', '))}</td></tr><tr><th>Új választások</th><td>${esc((sessionData.valasztasok.ujValasztas||[]).join(', '))}</td></tr></table>
+  <h2>Szükségletek és erőforrások</h2><table><tr><th>Szükséglet</th><td>${esc(e.need)}</td></tr><tr><th>Erőforrás</th><td>${esc(e.resource)}</td></tr><tr><th>Kis lépés</th><td>${esc(e.smallStep)}</td></tr><tr><th>A kliens saját gondolata</th><td>${esc(e.szemelyes)}</td></tr><tr><th>A kliens által megerősített összefüggés</th><td>${igazoltOsszefuggesek().map(o=>esc(o.mondat)).join('<br>')||'–'}</td></tr><tr><th>Önelfogadás</th><td>${esc((sessionData.valasztasok.onelfogadas||[]).join(', '))}</td></tr><tr><th>Új választások</th><td>${esc((sessionData.valasztasok.ujValasztas||[]).join(', '))}</td></tr></table>
   <h2>Otthoni rész</h2><ul>${[e.thought,e.task1,e.task2,e.task3].concat(sessionData.valasztasok.kerdesek||[]).filter(Boolean).map(x=>'<li>'+esc(x)+'</li>').join('')||'<li>–</li>'}</ul>
   <h2>Oldó szöveg (a kezelő által átnézett)</h2><div class="t">${esc(sessionData.releasingTexts)}</div><h2>Integráló szöveg</h2><div class="t">${esc(sessionData.integratingTexts)}</div>
   <h2>Kezelői megjegyzés (CSAK KEZELŐI)</h2><div class="box">${esc(e.note)}</div>
@@ -1408,7 +1511,7 @@ function alkalomMutat(id) {
         <div class="info-box green" style="margin-top:16px">A kliens saját értékelése (0–10): <strong>${sajatSzoveg(d.measurements)}</strong><br>Kezdeti mérés (inga): <strong>${esc(d.measurements.initial || '–')}</strong><br>Záró mérés (inga): <strong>${esc(d.measurements.final || '–')}</strong><br>TEM: testi ${+t.Testi}% · érzelmi ${+t.Erzelmi}% · mentális ${+t.Mentalis}%</div>
         ${sor('Kezelői megjegyzés', e.note)}
         ${steps.filter(s => ![1, 2, 14, 21, 27].includes(s.id) && d.answers[s.id] !== 'Kihagyva').map(s => sor(s.name, d.answers[s.id] && d.answers[s.id] + (FELTARO.includes(s.id) && (d.ismeros || {})[s.id] ? `\n(${s.id === 6 ? 'a kliens beszélt róla' : 'a kliensnek ismerős'}: ${d.ismeros[s.id].join(', ') || 'egyik sem'})` : ''))).join('')}
-        ${sor('Szükséglet', e.need)}${sor('Erőforrás', e.resource)}${sor('Kis lépés', e.smallStep)}
+        ${sor('Szükséglet', e.need)}${sor('Erőforrás', e.resource)}${sor('Kis lépés', e.smallStep)}${sor('A kliens saját gondolata', e.szemelyes)}${sor('Megerősített összefüggések', OSSZEFUGGESEK.filter(o => (d.osszefugg || {})[o.id]).map(o => o.mondat).join('\n'))}
         ${sor('Önelfogadás', (v.onelfogadas || []).join(', '))}${sor('Új választások', (v.ujValasztas || []).join(', '))}
         ${sor('Pozitív gondolat', e.thought)}${sor('Otthoni feladatok', [e.task1, e.task2, e.task3].filter(Boolean).join('\n'))}
         ${sor('Otthoni kérdések', (v.kerdesek || []).join('\n'))}
