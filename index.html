@@ -284,6 +284,10 @@
         .diagram-button.selected { background: #9333ea !important; color: white; }
         .diagram-grid.lista { grid-template-columns: 1fr; }
         .diagram-grid.lista .diagram-button { text-align: left; padding: 12px; font-size: 0.95rem; }
+        .feladat { min-height: 84px; padding: 8px; margin: 6px 0; field-sizing: content; }
+        .kerdes-sor { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #dbeafe; color: #1f2937; }
+        .kerdes-sor span { flex: 1; }
+        .kerdes-sor button { flex: none; width: 44px; height: 44px; border: none; background: none; color: #6b7280; font-size: 1.1rem; cursor: pointer; }
         .kulcsszo { display: block; font-weight: 800; margin-bottom: 2px; }
         .diagram-grid.lista .diagram-button { font-weight: 500; }
         input[type="password"] { width: 100%; padding: 12px; border: 2px solid #d8b4fe; border-radius: 8px; font-size: 1rem; font-family: inherit; margin: 6px 0; }
@@ -369,7 +373,7 @@ const steps = [
     { id: 14, name: 'TEM Mérés', icon: '🔺' },
     { id: 15, name: 'Védekezés', icon: '🛡️', diagram: 'vedekezes', question: 'Milyen védekezési mechanizmus működik?', multiple: true },
     { id: 16, name: 'Életszerep', icon: '🎭', diagram: 'szerepek', question: 'Melyik életszerepben jelentkezik ez a blokk?', multiple: true },
-    { id: 17, name: 'Szabotázs', icon: '🚫', diagram: 'szabotazs', question: 'Milyen önszabotázs minta jelenik meg?', multiple: true },
+    { id: 17, name: 'Szabotázs', icon: '🚫', diagram: 'szabotazs', question: 'Mivel akadályozza önmagát a kliens?', multiple: true },
     { id: 18, name: 'Másodl. Haszon', icon: '🔐', diagram: 'haszon', question: 'Mi a másodlagos haszna a blokknak?', multiple: true },
     { id: 19, name: 'Fogadalmak', icon: '🕊️', diagram: 'fogadalom', question: 'Van-e fogadalom vagy eskü a háttérben?', multiple: true },
     { id: 20, name: 'Mikroszkóp', icon: '🔬', diagram: 'mikroszkop', question: 'Van-e mélyebb réteg, amit meg kell vizsgálni?', multiple: true },
@@ -865,39 +869,52 @@ function ensureExtra(){
   if(!sessionData.extra) sessionData.extra={need:'',resource:'',smallStep:'',thought:'',task1:'',task2:'',task3:'',note:'',reviewed:false};
   if(!sessionData.clientInclude) sessionData.clientInclude={};
 }
+function kisKezdo(s){s=String(s).trim();return s.charAt(0).toLocaleLowerCase('hu')+s.slice(1);}
+// Összetartozó mondatok egymás alatt, a részek között üres sor: ott van a lélegzetvételnyi szünet
+function szovegEpit(reszek){return reszek.map(r=>r.filter(Boolean).join('\n')).filter(Boolean).join('\n\n');}
 function generateReleasingText(){
   ensureExtra();
-  const p=[];
-  p.push('Itt vagyok. A testem biztonságban van.');
-  p.push(...mondatok('eletterulet',3));
-  const em=mondatok('erzelem',5);
-  p.push(...(em.length?em:mondatok('erzelmGyoker',4)));
-  p.push(...mondatok('haszon',18));
-  if(valasz(8)) p.push('Hozzád tartozom, és a saját utamat járom.');
-  if(valasz(10)) p.push('A régi hit a múlté.');
-  if(valasz(19) && valasz(19)!=='Nincs fogadalom') p.push('A régi fogadalmat visszaadom a múltnak.');
-  if(sessionData.extra.need) p.push('Most ez van bennem: '+endDot(lc(sessionData.extra.need)));
-  p.push(...mondatok('onelfogadas','onelfogadas'));
-  p.push('A régit a helyén hagyom. A sajátomat viszem tovább.');
-  p.push('Megengedem magamnak a változást.');
-  sessionData.releasingTexts=p.join('\n\n');
+  const e=sessionData.extra;
+  const erzes=mondatok('erzelem',5).length?mondatok('erzelem',5):mondatok('erzelmGyoker',4);
+  const kapcsolat=mondatok('kapcsolat',8);
+  sessionData.releasingTexts=szovegEpit([
+    ['Itt vagyok. A testem biztonságban van.','Lassan be- és kilélegzem.'],
+    mondatok('test',11),
+    mondatok('eletterulet',3),
+    [...erzes, erzes.length>1?'Köszönöm mindegyiknek.':erzes.length?'Köszönöm neki.':''],
+    [...mondatok('haszon',18), valasz(15)?'A régi védekezésem most megpihenhet.':''],
+    [...kapcsolat, kapcsolat.length?'Ami az enyém, azt viszem tovább.':''],
+    mondatok('hiedelem',10),
+    mondatok('fogadalom',19),
+    e.need?['Amire most szükségem van: '+endDot(kisKezdo(e.need)),'Helyet adok neki magamban.']:[],
+    mondatok('onelfogadas','onelfogadas'),
+    ['A régit a helyén hagyom.','Megengedem magamnak a változást.','Kilélegzem, és könnyebb lesz.']
+  ]);
   sessionData.oldoKezi=false;
 }
 function generateIntegratingText(){
   ensureExtra();
-  const e=sessionData.extra, p=[];
-  p.push('Itt vagyok, a jelenben.');
-  p.push(...mondatok('eroforras',23));
-  p.push(...mondatok('ujHit',24));
-  p.push(...mondatok('ujValasztas','ujValasztas'));
-  if(e.resource) p.push('Megvan bennem '+lc(e.resource)+', és ez erős.');
-  p.push(...mondatok('eletterulet',3,'mondat2'));
-  if(e.smallStep) p.push('Ma ezt teszem: '+endDot(lc(e.smallStep)));
-  p.push(...mondatok('szinek',25));
-  p.push(...mondatok('kristaly',26));
-  p.push('Biztonságban vagyok, és nyitott vagyok az új lehetőségekre.');
-  sessionData.integratingTexts=p.join('\n\n');
+  const e=sessionData.extra;
+  sessionData.integratingTexts=szovegEpit([
+    ['Itt vagyok, a jelenben.','Érzem a talpamat a talajon.'],
+    mondatok('ujHit',24),
+    [...mondatok('eroforras',23), e.resource?'Ami már megvan bennem: '+endDot(kisKezdo(e.resource)):'', e.resource?'Erre támaszkodom.':''],
+    mondatok('ujValasztas','ujValasztas'),
+    [...mondatok('eletterulet',3,'mondat2'), e.smallStep?'Az első kis lépésem: '+endDot(kisKezdo(e.smallStep)):''],
+    [...mondatok('szinek',25), ...mondatok('kristaly',26)],
+    ['Ez az új már az enyém.','Minden lélegzettel természetesebb.','Biztonságban vagyok, és nyitott vagyok az új lehetőségekre.']
+  ]);
   sessionData.integraloKezi=false;
+}
+// A félbehagyott alkalom régi címkéit az újakra cseréli
+function cimkeFrissites(s){
+  if(!s.valasztasok) return;
+  steps.forEach(st=>{
+    const t=ATNEVEZESEK[st.diagram], v=s.valasztasok[st.id];
+    if(!t||!v||!v.some(x=>t[x])) return;
+    s.valasztasok[st.id]=v.map(x=>t[x]||x);
+    s.answers[st.id]=s.valasztasok[st.id].join(', ');
+  });
 }
 function ujraGeneral(melyik){
   const kezi=melyik==='oldo'?sessionData.oldoKezi:sessionData.integraloKezi;
@@ -926,7 +943,7 @@ function renderRelease(){
       <label>Egy kis lépés, ami most elég:</label><input type="text" id="x_step" value="${esc(e.smallStep)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.smallStep=this.value">
     </div>
     ${kiegeszitoGomb('onelfogadas','💗 Önelfogadás tábla','openOnelfogadas()')}
-    <div class="info-box green" style="margin-top:24px">✨ Az oldás neuroplaszticitással történik. Az ingával csak a felszínre hozott rétegeket követjük. Olvasd fel a szöveget lassan, mondatonként megállva.</div>
+    <div class="info-box green" style="margin-top:24px">✨ Az oldás neuroplaszticitással történik. Az ingával csak a felszínre hozott rétegeket követjük. Olvasd fel a szöveget lassan, mondatonként megállva. Az üres soroknál várjatok egy teljes be- és kilégzést.</div>
     <div class="generated-text" id="releasePreview"></div>
     <button class="btn btn-primary" onclick="ujraGeneral('oldo')">🔄 Szöveg frissítése a megadott adatokkal</button>
     <button class="btn btn-purple" onclick="nextStep()">Oldás befejezve ✨</button>`;
@@ -952,17 +969,18 @@ function renderTexts(){
       <textarea id="relText" style="width:100%;min-height:200px;padding:10px" oninput="sessionData.releasingTexts=this.value;sessionData.oldoKezi=true;showWarn()">${esc(sessionData.releasingTexts)}</textarea>
       <button class="btn btn-secondary btn-kicsi" onclick="ujraGeneral('oldo')">🔄 Újragenerálás a válaszokból</button></div>
     <div class="summary-section"><h3>🌟 Integráló szöveg (szerkeszthető)</h3>
+      <p style="margin-bottom:8px;color:#6b7280;font-size:0.875rem">Lassan olvasd fel, a kliens mondja utánad. Az üres soroknál lélegezzetek egyet.</p>
       <textarea id="intText" style="width:100%;min-height:200px;padding:10px" oninput="sessionData.integratingTexts=this.value;sessionData.integraloKezi=true;showWarn()">${esc(sessionData.integratingTexts)}</textarea>
       <button class="btn btn-secondary btn-kicsi" onclick="ujraGeneral('integralo')">🔄 Újragenerálás a válaszokból</button></div>
     <div class="info-box yellow" id="ruleWarn" style="margin-top:24px"></div>
     <div class="info-box blue"><strong>Otthoni rész a klienspéldányba</strong><br><br>
       <label>Pozitív gondolat (állító, jelen idejű):</label><input type="text" value="${esc(e.thought)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.thought=this.value">
-      <label>Feladat 1:</label><input type="text" value="${esc(e.task1)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.task1=this.value">
-      <label>Feladat 2 (nem kötelező):</label><input type="text" value="${esc(e.task2)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.task2=this.value">
-      <label>Feladat 3 (nem kötelező):</label><input type="text" value="${esc(e.task3)}" style="width:100%;padding:8px;margin:6px 0" oninput="sessionData.extra.task3=this.value">
+      <label>Feladat 1:</label><textarea class="feladat" rows="3" oninput="sessionData.extra.task1=this.value">${esc(e.task1)}</textarea>
+      <label>Feladat 2 (nem kötelező):</label><textarea class="feladat" rows="3" oninput="sessionData.extra.task2=this.value">${esc(e.task2)}</textarea>
+      <label>Feladat 3 (nem kötelező):</label><textarea class="feladat" rows="3" oninput="sessionData.extra.task3=this.value">${esc(e.task3)}</textarea>
       <button class="btn btn-purple" onclick="openEszkozok()">🧰 Integrációs eszközök táblája</button></div>
     <div class="info-box blue"><strong>Kérdések otthonra (legfeljebb 3)</strong>
-      ${kerdesek.map((k,i)=>`<div class="answer-display"><div class="answer-value">${esc(k)}</div><button class="btn btn-secondary btn-kicsi" onclick="kerdesTorol(${i})">✖ Kivétel</button></div>`).join('')||'<br><small>Ha nem választasz, a klienspéldányba az eddigi három állandó kérdés kerül.</small>'}
+      ${(kerdesek.length?'<p style="margin:6px 0">Ezeket a kérdéseket kapja meg a kliens:</p>':'')+kerdesek.map((k,i)=>`<div class="kerdes-sor"><span>${i+1}. ${esc(k)}</span><button aria-label="Kérdés törlése: ${esc(k)}" title="Törlés" onclick="kerdesTorol(${i})">✖</button></div>`).join('')||'<br><small>Ha nem választasz, a klienspéldányba az eddigi három állandó kérdés kerül.</small>'}
       <button class="btn btn-purple" onclick="openKerdesek()">❓ Lehetőségnyitó kérdések táblája</button></div>
     <div class="info-box blue"><strong>Mi kerüljön a klienspéldányba?</strong><br><br>${rows||'Nincs még rögzített válasz.'}<br><small>A 6., 7., 8. lépés, a mélyebb réteg és a minta haszna alapból ki van kapcsolva.</small></div>
     <div class="info-box blue"><strong>Kezelői megjegyzés (csak a kezelői lapra kerül)</strong><br>
@@ -1078,6 +1096,7 @@ async function folytatasKerdes() {
         <button class="btn btn-purple" id="folytat">Folytatom</button>
         <button class="btn btn-secondary" id="ujat">Új alkalmat kezdek</button>`);
     document.getElementById('folytat').onclick = () => {
+        cimkeFrissites(m.sessionData);
         sessionData = m.sessionData; completedSteps = m.completedSteps;
         mentesAktiv = true; tarBezar(); loadStep(m.currentStep, false);
     };

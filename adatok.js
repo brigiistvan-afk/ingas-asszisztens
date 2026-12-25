@@ -33,62 +33,62 @@ const ADATOK = {
   eletterulet: {
     cim: "Életterületek",
     opciok: [
-      { cimke: "Munka/Karrier", szin: "#fecaca", mondat: "Ezt a munkámban éreztem.", mondat2: "Kis lépést teszek a munkámban." },
+      { cimke: "Munka/Hivatás", szin: "#fecaca", mondat: "Ezt a munkámban éreztem.", mondat2: "Kis lépést teszek a munkámban." },
       { cimke: "Pénzügyek", szin: "#fed7aa", mondat: "Ezt a pénzügyeimben éreztem.", mondat2: "Kis lépést teszek a pénzügyeimben." },
       { cimke: "Szerelem/Párkapcsolat", szin: "#fde68a", mondat: "Ezt a párkapcsolatomban éreztem.", mondat2: "Kis lépést teszek a párkapcsolatomban." },
       { cimke: "Család", szin: "#d9f99d", mondat: "Ezt a családomban éreztem.", mondat2: "Kis lépést teszek a családomban." },
       { cimke: "Egészség", szin: "#bbf7d0", mondat: "Ezt az egészségemben éreztem.", mondat2: "Kis lépést teszek az egészségemért." },
       { cimke: "Barátságok", szin: "#99f6e4", mondat: "Ezt a barátságaimban éreztem.", mondat2: "Kis lépést teszek a barátságaimban." },
-      { cimke: "Spiritualitás", szin: "#bfdbfe", mondat: "Ezt a lelki utamon éreztem.", mondat2: "Kis lépést teszek a lelki utamon." },
+      { cimke: "Lelki út", szin: "#bfdbfe", mondat: "Ezt a lelki utamon éreztem.", mondat2: "Kis lépést teszek a lelki utamon." },
       { cimke: "Otthon/Lakhatás", szin: "#c7d2fe", mondat: "Ezt az otthonomban éreztem.", mondat2: "Kis lépést teszek az otthonomban." },
-      { cimke: "Szabadidő/Hobbik", szin: "#ddd6fe", mondat: "Ezt a szabadidőmben éreztem.", mondat2: "Kis lépést teszek a szabadidőmért." },
-      { cimke: "Kreativitás/Alkotás", szin: "#e9d5ff", mondat: "Ezt az alkotásban éreztem.", mondat2: "Kis lépést teszek az alkotásban." },
+      { cimke: "Szabadidő/Kedvtelés", szin: "#ddd6fe", mondat: "Ezt a szabadidőmben éreztem.", mondat2: "Kis lépést teszek a szabadidőmért." },
+      { cimke: "Alkotás", szin: "#e9d5ff", mondat: "Ezt az alkotásban éreztem.", mondat2: "Kis lépést teszek az alkotásban." },
       { cimke: "Önértékelés/Önbizalom", szin: "#fbcfe8", mondat: "Ezt az önbizalmamban éreztem.", mondat2: "Kis lépést teszek az önbizalmamért." },
-      { cimke: "Szexualitás/Intimitás", szin: "#fca5a5", mondat: "Ezt az intimitásban éreztem.", mondat2: "Kis lépést teszek az intimitásban." },
+      { cimke: "Szexualitás/Meghittség", szin: "#fca5a5", mondat: "Ezt a testi közelségben éreztem.", mondat2: "Kis lépést teszek a meghittség felé." },
       { cimke: "Tanulás/Fejlődés", szin: "#a7f3d0", mondat: "Ezt a tanulásban éreztem.", mondat2: "Kis lépést teszek a tanulásban." },
-      { cimke: "Kommunikáció", szin: "#fef3c7", mondat: "Ezt a kommunikációmban éreztem.", mondat2: "Kis lépést teszek a kommunikációmban." },
+      { cimke: "Önkifejezés", szin: "#fef3c7", mondat: "Ezt az önkifejezésemben éreztem.", mondat2: "Kis lépést teszek az önkifejezésemben." },
       { cimke: "Céltudatosság/Jövőkép", szin: "#c7d2fe", mondat: "Ezt a jövőképemben éreztem.", mondat2: "Kis lépést teszek a jövőm felé." }
     ]
   },
   erzelmGyoker: {
     cim: "Érzelmi Gyökér",
     opciok: [
-      { cimke: "Félelem/Szorongás", szin: "#fca5a5", mondat: "A félelmem eddig védett engem. Köszönöm neki." },
-      { cimke: "Harag/Düh", szin: "#fecaca", mondat: "A haragom eddig védett engem. Köszönöm neki." },
-      { cimke: "Szomorúság/Gyász", szin: "#bfdbfe", mondat: "A szomorúságom eddig védett engem. Köszönöm neki." },
-      { cimke: "Öröm (elfojtott)", szin: "#fde68a", mondat: "Az elfojtott örömöm eddig védett engem. Köszönöm neki." },
-      { cimke: "Szeretet (hiánya)", szin: "#fbcfe8", mondat: "A szeretet utáni vágyam eddig védett engem. Köszönöm neki." },
-      { cimke: "Bizalom (hiánya)", szin: "#d1d5db", mondat: "A bizalom utáni vágyam eddig védett engem. Köszönöm neki." },
-      { cimke: "Bűntudat", szin: "#fed7aa", mondat: "A bűntudatom eddig védett engem. Köszönöm neki." },
-      { cimke: "Szégyen", szin: "#fcd34d", mondat: "A szégyenem eddig védett engem. Köszönöm neki." },
-      { cimke: "Megvetés", szin: "#ddd6fe", mondat: "A megvetésem eddig védett engem. Köszönöm neki." },
-      { cimke: "Undor", szin: "#99f6e4", mondat: "Az undorom eddig védett engem. Köszönöm neki." },
-      { cimke: "Meglepetés (trauma)", szin: "#fef3c7", mondat: "A megrendülésem eddig védett engem. Köszönöm neki." },
-      { cimke: "Vágy/Hiány", szin: "#f9a8d4", mondat: "A vágyakozásom eddig védett engem. Köszönöm neki." },
-      { cimke: "Érzelmi zsibbadás", szin: "#e5e7eb", mondat: "Az érzelmi zsibbadásom eddig védett engem. Köszönöm neki." },
-      { cimke: "Fájdalom", szin: "#fca5a5", mondat: "A fájdalmam eddig védett engem. Köszönöm neki." },
-      { cimke: "Féltékenység", szin: "#f5d0fe", mondat: "A féltékenységem eddig védett engem. Köszönöm neki." },
-      { cimke: "Tehetetlenség", szin: "#fecdd3", mondat: "A tehetetlenségem eddig védett engem. Köszönöm neki." },
-      { cimke: "Elfojtott düh", szin: "#fed7aa", mondat: "Az elfojtott dühöm eddig védett engem. Köszönöm neki." },
-      { cimke: "Magány", szin: "#c7d2fe", mondat: "A magányom eddig védett engem. Köszönöm neki." }
+      { cimke: "Félelem/Szorongás", szin: "#fca5a5", mondat: "A félelmem eddig védett engem." },
+      { cimke: "Harag/Düh", szin: "#fecaca", mondat: "A haragom eddig védett engem." },
+      { cimke: "Szomorúság/Gyász", szin: "#bfdbfe", mondat: "A szomorúságom eddig védett engem." },
+      { cimke: "Öröm (elfojtott)", szin: "#fde68a", mondat: "Az elfojtott örömöm eddig védett engem." },
+      { cimke: "Szeretet (hiánya)", szin: "#fbcfe8", mondat: "A szeretet utáni vágyam eddig védett engem." },
+      { cimke: "Bizalom (hiánya)", szin: "#d1d5db", mondat: "A bizalom utáni vágyam eddig védett engem." },
+      { cimke: "Bűntudat", szin: "#fed7aa", mondat: "A bűntudatom eddig védett engem." },
+      { cimke: "Szégyen", szin: "#fcd34d", mondat: "A szégyenem eddig védett engem." },
+      { cimke: "Megvetés", szin: "#ddd6fe", mondat: "A megvetésem eddig védett engem." },
+      { cimke: "Undor", szin: "#99f6e4", mondat: "Az undorom eddig védett engem." },
+      { cimke: "Meglepetés (trauma)", szin: "#fef3c7", mondat: "A megrendülésem eddig védett engem." },
+      { cimke: "Vágy/Hiány", szin: "#f9a8d4", mondat: "A vágyakozásom eddig védett engem." },
+      { cimke: "Érzelmi zsibbadás", szin: "#e5e7eb", mondat: "Az érzelmi zsibbadásom eddig védett engem." },
+      { cimke: "Fájdalom", szin: "#fca5a5", mondat: "A fájdalmam eddig védett engem." },
+      { cimke: "Féltékenység", szin: "#f5d0fe", mondat: "A féltékenységem eddig védett engem." },
+      { cimke: "Tehetetlenség", szin: "#fecdd3", mondat: "A tehetetlenségem eddig védett engem." },
+      { cimke: "Elfojtott düh", szin: "#fed7aa", mondat: "Az elfojtott dühöm eddig védett engem." },
+      { cimke: "Magány", szin: "#c7d2fe", mondat: "A magányom eddig védett engem." }
     ]
   },
   erzelem: {
     cim: "Negatív Érzelmek",
     opciok: [
-      { cimke: "Harag/Düh", szin: "#fecaca", mondat: "A haragom eddig védett engem. Köszönöm neki." },
-      { cimke: "Szomorúság/Bánat", szin: "#fca5a5", mondat: "A szomorúságom eddig védett engem. Köszönöm neki." },
-      { cimke: "Félelem/Aggodalom", szin: "#fcd5d5", mondat: "A félelmem eddig védett engem. Köszönöm neki." },
-      { cimke: "Bűntudat", szin: "#fed7aa", mondat: "A bűntudatom eddig védett engem. Köszönöm neki." },
-      { cimke: "Szégyen", szin: "#fcd5d5", mondat: "A szégyenem eddig védett engem. Köszönöm neki." },
-      { cimke: "Frusztráció", szin: "#fecaca", mondat: "A frusztrációm eddig védett engem. Köszönöm neki." },
-      { cimke: "Irigység", szin: "#fca5a5", mondat: "Az irigységem eddig védett engem. Köszönöm neki." },
-      { cimke: "Elhagyatottság", szin: "#fecdd3", mondat: "Az elhagyatottságom eddig védett engem. Köszönöm neki." },
-      { cimke: "Reménytelenség", szin: "#fca5a5", mondat: "A reménytelenségem eddig védett engem. Köszönöm neki." },
-      { cimke: "Csalódottság", szin: "#fed7aa", mondat: "A csalódottságom eddig védett engem. Köszönöm neki." },
-      { cimke: "Kishitűség", szin: "#fcd5d5", mondat: "A kishitűségem eddig védett engem. Köszönöm neki." },
-      { cimke: "Befelé fordított düh", szin: "#fecaca", mondat: "A befelé fordított dühöm eddig védett engem. Köszönöm neki." },
-      { cimke: "Megkeseredés", szin: "#fca5a5", mondat: "A megkeseredésem eddig védett engem. Köszönöm neki." }
+      { cimke: "Harag/Düh", szin: "#fecaca", mondat: "A haragom eddig védett engem." },
+      { cimke: "Szomorúság/Bánat", szin: "#fca5a5", mondat: "A szomorúságom eddig védett engem." },
+      { cimke: "Félelem/Aggodalom", szin: "#fcd5d5", mondat: "A félelmem eddig védett engem." },
+      { cimke: "Bűntudat", szin: "#fed7aa", mondat: "A bűntudatom eddig védett engem." },
+      { cimke: "Szégyen", szin: "#fcd5d5", mondat: "A szégyenem eddig védett engem." },
+      { cimke: "Feszültség", szin: "#fecaca", mondat: "A feszültségem eddig védett engem." },
+      { cimke: "Irigység", szin: "#fca5a5", mondat: "Az irigységem eddig védett engem." },
+      { cimke: "Elhagyatottság", szin: "#fecdd3", mondat: "Az elhagyatottságom eddig védett engem." },
+      { cimke: "Reménytelenség", szin: "#fca5a5", mondat: "A reménytelenségem eddig védett engem." },
+      { cimke: "Csalódottság", szin: "#fed7aa", mondat: "A csalódottságom eddig védett engem." },
+      { cimke: "Kishitűség", szin: "#fcd5d5", mondat: "A kishitűségem eddig védett engem." },
+      { cimke: "Befelé fordított düh", szin: "#fecaca", mondat: "A befelé fordított dühöm eddig védett engem." },
+      { cimke: "Megkeseredés", szin: "#fca5a5", mondat: "A megkeseredésem eddig védett engem." }
     ]
   },
   trauma: {
@@ -99,8 +99,8 @@ const ADATOK = {
       { cimke: "Bántalmazás", szin: "#fcd5d5" },
       { cimke: "Elhanyagolás", szin: "#fecaca" },
       { cimke: "Szexuális trauma", szin: "#fecdd3", emlekezteto: "Csak neked, a kezelőnek: az inga jelzése önmagában nem bizonyítja, hogy ilyen esemény történt. Ne mondd ki tényként. Arról beszéljetek, amit a kliens maga hoz szóba. Ha megrendül, álljatok meg, és javasolj pszichológus vagy traumaterapeuta segítséget." },
-      { cimke: "Érzelmi manipuláció", szin: "#fca5a5" },
-      { cimke: "Családi konfliktus", szin: "#fed7aa" },
+      { cimke: "Érzelmi befolyásolás", szin: "#fca5a5" },
+      { cimke: "Családi viszály", szin: "#fed7aa" },
       { cimke: "Válás", szin: "#fde68a" },
       { cimke: "Haláleset", szin: "#fecaca" },
       { cimke: "Veszteség", szin: "#fca5a5" },
@@ -111,7 +111,7 @@ const ADATOK = {
       { cimke: "Ismétlődő kudarc", szin: "#fcd5d5" },
       { cimke: "Öröklött trauma", szin: "#fecdd3" },
       { cimke: "Orvosi beavatkozás", szin: "#fed7aa" },
-      { cimke: "Természeti katasztrófa", szin: "#fde68a" },
+      { cimke: "Természeti csapás", szin: "#fde68a" },
       { cimke: "Háborús trauma", szin: "#fecaca" },
       { cimke: "Szülési trauma", szin: "#fca5a5" }
     ]
@@ -127,7 +127,7 @@ const ADATOK = {
       { cimke: "Láthatatlanság", szin: "#a5f3fc" },
       { cimke: "Meg nem értés/Meg nem hallgatás", szin: "#99f6e4" },
       { cimke: "Érzelmi elhanyagolás", szin: "#bbf7d0" },
-      { cimke: "Fizikai elhanyagolás", szin: "#fde68a" },
+      { cimke: "Testi elhanyagolás", szin: "#fde68a" },
       { cimke: "Túlvédés", szin: "#fecaca" },
       { cimke: "Határok átlépése", szin: "#ddd6fe" },
       { cimke: "Szülői szerep rákényszerítése", szin: "#fbcfe8" },
@@ -135,7 +135,7 @@ const ADATOK = {
       { cimke: "Kirekesztés", szin: "#fed7aa" },
       { cimke: "Érzelmi zsarolás", szin: "#fef3c7" },
       { cimke: "Valóság tagadása", szin: "#ccfbf1" },
-      { cimke: "Állandó kritika", szin: "#c7d2fe" },
+      { cimke: "Állandó bírálat", szin: "#c7d2fe" },
       { cimke: "Összehasonlítás", szin: "#ddd6fe" },
       { cimke: "Feltételes szeretet", szin: "#fbcfe8" },
       { cimke: "Túlterhelés", szin: "#fcd5d5" }
@@ -144,22 +144,22 @@ const ADATOK = {
   kapcsolat: {
     cim: "Kapcsolati Gyökér",
     opciok: [
-      { cimke: "Én magam", szin: "#e9d5ff" },
-      { cimke: "Anya", szin: "#fbcfe8" },
-      { cimke: "Apa", szin: "#bfdbfe" },
-      { cimke: "Nevelő/Gondviselő", szin: "#d9f99d" },
-      { cimke: "Testvér", szin: "#bbf7d0" },
-      { cimke: "Gyerek", szin: "#fde68a" },
-      { cimke: "Partner/Házastárs", szin: "#fecaca" },
-      { cimke: "Volt partner", szin: "#fcd5d5" },
-      { cimke: "Barát", szin: "#a7f3d0" },
-      { cimke: "Kolléga", szin: "#c7d2fe" },
-      { cimke: "Főnök", szin: "#e9d5ff" },
-      { cimke: "Tanár/Mentor", szin: "#ddd6fe" },
-      { cimke: "Nagyszülő", szin: "#fed7aa" },
-      { cimke: "Rokon", szin: "#fcd34d" },
-      { cimke: "Isten/Magasabb Én", szin: "#f5d0fe" },
-      { cimke: "Előző generáció/Ősök", szin: "#c7d2fe" }
+      { cimke: "Én magam", szin: "#e9d5ff", mondat: "Békét kötök önmagammal." },
+      { cimke: "Anya", szin: "#fbcfe8", mondat: "Ami anyámé, azt nála hagyom." },
+      { cimke: "Apa", szin: "#bfdbfe", mondat: "Ami apámé, azt nála hagyom." },
+      { cimke: "Nevelő/Gondviselő", szin: "#d9f99d", mondat: "Ami a nevelőmé, azt nála hagyom." },
+      { cimke: "Testvér", szin: "#bbf7d0", mondat: "Ami a testvéremé, azt nála hagyom." },
+      { cimke: "Gyerek", szin: "#fde68a", mondat: "Ami a gyermekemé, azt nála hagyom." },
+      { cimke: "Társ/Házastárs", szin: "#fecaca", mondat: "Ami a társamé, azt nála hagyom." },
+      { cimke: "Volt társ", szin: "#fcd5d5", mondat: "Ami a volt társamé, azt nála hagyom." },
+      { cimke: "Barát", szin: "#a7f3d0", mondat: "Ami a barátomé, azt nála hagyom." },
+      { cimke: "Munkatárs", szin: "#c7d2fe", mondat: "Ami a munkatársamé, azt nála hagyom." },
+      { cimke: "Főnök", szin: "#e9d5ff", mondat: "Ami a főnökömé, azt nála hagyom." },
+      { cimke: "Tanár/Segítő", szin: "#ddd6fe", mondat: "Ami a tanáromé, azt nála hagyom." },
+      { cimke: "Nagyszülő", szin: "#fed7aa", mondat: "Ami a nagyszülőmé, azt nála hagyom." },
+      { cimke: "Rokon", szin: "#fcd34d", mondat: "Ami a rokonomé, azt nála hagyom." },
+      { cimke: "Isten/Magasabb Én", szin: "#f5d0fe", mondat: "Rábízom magam arra, ami nagyobb nálam." },
+      { cimke: "Ősök/Előző nemzedék", szin: "#c7d2fe", mondat: "Ami az őseimé, azt náluk hagyom." }
     ]
   },
   eredet: {
@@ -175,44 +175,44 @@ const ADATOK = {
       { cimke: "Méhen belül", szin: "#fca5a5" },
       { cimke: "Születés", szin: "#fcd5d5" },
       { cimke: "Múlt élet", szin: "#ddd6fe" },
-      { cimke: "Generációs", szin: "#e9d5ff" }
+      { cimke: "Felmenőktől", szin: "#e9d5ff" }
     ]
   },
   hiedelem: {
     cim: "Korlátozó Hiedelmek",
     opciok: [
-      { cimke: "Nem vagyok elég jó", szin: "#d1d5db" },
-      { cimke: "Nem érdemlem meg", szin: "#e5e7eb" },
-      { cimke: "Nem vagyok szerethető", szin: "#d1d5db" },
-      { cimke: "Gyenge vagyok", szin: "#e5e7eb" },
-      { cimke: "Mindig kudarcot vallok", szin: "#d1d5db" },
-      { cimke: "Veszélyes a siker", szin: "#e5e7eb" },
-      { cimke: "Nem lehetek boldog", szin: "#d1d5db" },
-      { cimke: "Nem vagyok tehetséges", szin: "#e5e7eb" },
-      { cimke: "Sosem változhatok", szin: "#d1d5db" },
-      { cimke: "Mindent egyedül kell megoldanom", szin: "#e5e7eb" },
-      { cimke: "Veszélyes kifejezni magam", szin: "#d1d5db" },
-      { cimke: "Mindig beteg vagyok", szin: "#e5e7eb" },
-      { cimke: "Nem bízhatok senkiben", szin: "#d1d5db" },
-      { cimke: "A pénz rossz", szin: "#e5e7eb" }
+      { cimke: "Nem vagyok elég jó", szin: "#d1d5db", mondat: "Leteszem azt a régi hitet, hogy kevés vagyok." },
+      { cimke: "Nem érdemlem meg", szin: "#e5e7eb", mondat: "Leteszem azt a régi hitet, hogy a jó csak másoknak jár." },
+      { cimke: "Nem vagyok szerethető", szin: "#d1d5db", mondat: "Leteszem azt a régi hitet, hogy a szeretet elkerül engem." },
+      { cimke: "Gyenge vagyok", szin: "#e5e7eb", mondat: "Leteszem azt a régi hitet, hogy gyenge vagyok." },
+      { cimke: "Mindig kudarcot vallok", szin: "#d1d5db", mondat: "Leteszem azt a régi hitet, hogy kudarc vár rám." },
+      { cimke: "Veszélyes a siker", szin: "#e5e7eb", mondat: "Leteszem azt a régi hitet, hogy a siker veszélyes." },
+      { cimke: "Nem lehetek boldog", szin: "#d1d5db", mondat: "Leteszem azt a régi hitet, hogy a boldogság másoké." },
+      { cimke: "Nem vagyok tehetséges", szin: "#e5e7eb", mondat: "Leteszem azt a régi hitet, hogy kevés a tehetségem." },
+      { cimke: "Sosem változhatok", szin: "#d1d5db", mondat: "Leteszem azt a régi hitet, hogy minden marad a régiben." },
+      { cimke: "Mindent egyedül kell megoldanom", szin: "#e5e7eb", mondat: "Leteszem azt a régi hitet, hogy mindent egyedül kell megoldanom." },
+      { cimke: "Veszélyes kifejezni magam", szin: "#d1d5db", mondat: "Leteszem azt a régi hitet, hogy veszélyes kifejezni magam." },
+      { cimke: "Mindig beteg vagyok", szin: "#e5e7eb", mondat: "Leteszem azt a régi hitet, hogy a betegség határoz meg engem." },
+      { cimke: "Nem bízhatok senkiben", szin: "#d1d5db", mondat: "Leteszem azt a régi hitet, hogy mindenkitől tartanom kell." },
+      { cimke: "A pénz rossz", szin: "#e5e7eb", mondat: "Leteszem azt a régi hitet, hogy a pénz rossz." }
     ]
   },
   test: {
     cim: "Testtájékok",
     opciok: [
-      { cimke: "Fej/Agy", szin: "#e9d5ff" },
-      { cimke: "Torok/Nyak", szin: "#ddd6fe" },
-      { cimke: "Szív/Mellkas", szin: "#d8b4fe" },
-      { cimke: "Tüdő/Légzés", szin: "#f3e8ff" },
-      { cimke: "Gyomor/Has", szin: "#e9d5ff" },
-      { cimke: "Máj/Epehólyag", szin: "#f3e8ff" },
-      { cimke: "Vese", szin: "#d8b4fe" },
-      { cimke: "Hát/Gerinc", szin: "#ddd6fe" },
-      { cimke: "Derék/Ágyék", szin: "#e9d5ff" },
-      { cimke: "Csípő/Medence", szin: "#e0d5f5" },
-      { cimke: "Váll/Kar/Kéz", szin: "#d4c5f9" },
-      { cimke: "Láb/Térd", szin: "#e9d5ff" },
-      { cimke: "Bőr", szin: "#ddd6fe" }
+      { cimke: "Fej/Agy", szin: "#e9d5ff", mondat: "A fejem megpihen." },
+      { cimke: "Torok/Nyak", szin: "#ddd6fe", mondat: "A torkom és a nyakam ellazul." },
+      { cimke: "Szív/Mellkas", szin: "#d8b4fe", mondat: "A mellkasom ellazul." },
+      { cimke: "Tüdő/Légzés", szin: "#f3e8ff", mondat: "A légzésem lelassul." },
+      { cimke: "Gyomor/Has", szin: "#e9d5ff", mondat: "A hasam ellazul." },
+      { cimke: "Máj/Epehólyag", szin: "#f3e8ff", mondat: "A jobb oldalam a bordáim alatt ellazul." },
+      { cimke: "Vese", szin: "#d8b4fe", mondat: "A derekam két oldala ellazul." },
+      { cimke: "Hát/Gerinc", szin: "#ddd6fe", mondat: "A hátam ellazul." },
+      { cimke: "Derék/Ágyék", szin: "#e9d5ff", mondat: "A derekam ellazul." },
+      { cimke: "Csípő/Medence", szin: "#e0d5f5", mondat: "A csípőm ellazul." },
+      { cimke: "Váll/Kar/Kéz", szin: "#d4c5f9", mondat: "A vállam leereszkedik, és a karom elnehezül." },
+      { cimke: "Láb/Térd", szin: "#e9d5ff", mondat: "A lábam biztosan tart engem." },
+      { cimke: "Bőr", szin: "#ddd6fe", mondat: "A bőröm megnyugszik." }
     ]
   },
   csakra: {
@@ -223,23 +223,23 @@ const ADATOK = {
       { cimke: "Napfonat csakra", szin: "#fde68a" },
       { cimke: "Szív csakra", szin: "#bbf7d0" },
       { cimke: "Torok csakra", szin: "#bfdbfe" },
-      { cimke: "3. szem", szin: "#ddd6fe" },
+      { cimke: "Harmadik szem", szin: "#ddd6fe" },
       { cimke: "Korona csakra", szin: "#e9d5ff" }
     ]
   },
   blokkJelleg: {
     cim: "Blokk Jellege",
     opciok: [
-      { cimke: "Érzelmi blokk", szin: "#fecaca" },
-      { cimke: "Mentális blokk", szin: "#fed7aa" },
-      { cimke: "Fizikai blokk", szin: "#fde68a" },
-      { cimke: "Energetikai blokk", szin: "#fef3c7" },
-      { cimke: "Spirituális blokk", szin: "#d9f99d" },
-      { cimke: "Karmikus blokk", szin: "#bbf7d0" },
-      { cimke: "Családi blokk", szin: "#99f6e4" },
-      { cimke: "Ősi/Generációs blokk", szin: "#a5f3fc" },
-      { cimke: "Társadalmi/Kollektív blokk", szin: "#bfdbfe" },
-      { cimke: "Kapcsolati blokk", szin: "#c7d2fe" }
+      { cimke: "Érzelmi", szin: "#fecaca" },
+      { cimke: "Gondolati", szin: "#fed7aa" },
+      { cimke: "Testi", szin: "#fde68a" },
+      { cimke: "Energiaszintű", szin: "#fef3c7" },
+      { cimke: "Szellemi", szin: "#d9f99d" },
+      { cimke: "Sorsszerű/Karmikus", szin: "#bbf7d0" },
+      { cimke: "Családi", szin: "#99f6e4" },
+      { cimke: "Ősi/Nemzedéki", szin: "#a5f3fc" },
+      { cimke: "Társadalmi/Közös", szin: "#bfdbfe" },
+      { cimke: "Kapcsolati", szin: "#c7d2fe" }
     ]
   },
   vedekezes: {
@@ -249,17 +249,17 @@ const ADATOK = {
       { cimke: "Elfojtás", szin: "#fcd5d5" },
       { cimke: "Kivetítés", szin: "#fecaca" },
       { cimke: "Ésszerűsítés", szin: "#fecdd3" },
-      { cimke: "Kompenzáció", szin: "#fca5a5" },
+      { cimke: "Ellensúlyozás", szin: "#fca5a5" },
       { cimke: "Elkerülés", szin: "#fed7aa" },
-      { cimke: "Agresszió", szin: "#fde68a" },
+      { cimke: "Támadás", szin: "#fde68a" },
       { cimke: "Tökéletességre törekvés", szin: "#fef3c7" },
-      { cimke: "Kontroll", szin: "#fef9d5" },
+      { cimke: "Irányítás", szin: "#fef9d5" },
       { cimke: "Függőség", szin: "#d9f99d" },
-      { cimke: "Disszociáció/Leválás", szin: "#bbf7d0" },
+      { cimke: "Leválás önmagamról", szin: "#bbf7d0" },
       { cimke: "Humor", szin: "#d9f99d" },
       { cimke: "Túlgondolás", szin: "#a7f3d0" },
       { cimke: "Ábrándozás/Menekülés", szin: "#99f6e4" },
-      { cimke: "Burkolt agresszió", szin: "#fcd5d5" },
+      { cimke: "Burkolt támadás", szin: "#fcd5d5" },
       { cimke: "Érzelmi távolságtartás", szin: "#e5e7eb" }
     ]
   },
@@ -268,7 +268,7 @@ const ADATOK = {
     opciok: [
       { cimke: "Szülő", szin: "#fecaca" },
       { cimke: "Gyermek", szin: "#fed7aa" },
-      { cimke: "Partner/Házastárs", szin: "#fbcfe8" },
+      { cimke: "Társ/Házastárs", szin: "#fbcfe8" },
       { cimke: "Dolgozó/Szakember", szin: "#bfdbfe" },
       { cimke: "Barát", szin: "#bbf7d0" },
       { cimke: "Vezető", szin: "#fde68a" },
@@ -278,13 +278,13 @@ const ADATOK = {
       { cimke: "Áldozat", szin: "#fcd5d5" },
       { cimke: "Megmentő", szin: "#d9f99d" },
       { cimke: "Hős", szin: "#fef3c7" },
-      { cimke: "Tanár/Mentor", szin: "#ddd6fe" },
+      { cimke: "Tanár/Segítő", szin: "#ddd6fe" },
       { cimke: "Testvér", szin: "#c7d2fe" },
       { cimke: "Közösségi tag", szin: "#99f6e4" }
     ]
   },
   szabotazs: {
-    cim: "Önszabotázs Minták",
+    cim: "Önakadályozó Minták",
     opciok: [
       { cimke: "Halogatás", szin: "#fca5a5" },
       { cimke: "Túlvállalás", szin: "#fed7aa" },
@@ -294,13 +294,13 @@ const ADATOK = {
       { cimke: "Kudarcra ítélés", szin: "#fecdd3" },
       { cimke: "Segítség elutasítása", szin: "#fef3c7" },
       { cimke: "Kétkedés", szin: "#e5e7eb" },
-      { cimke: "Impulzív viselkedés", szin: "#fed7aa" },
+      { cimke: "Hirtelen cselekvés", szin: "#fed7aa" },
       { cimke: "Félbehagyás", szin: "#fca5a5" },
-      { cimke: "Passzivitás", szin: "#d1d5db" },
+      { cimke: "Tétlenség", szin: "#d1d5db" },
       { cimke: "Önfeladás", szin: "#fcd5d5" },
       { cimke: "Összehasonlítás", szin: "#fecaca" },
       { cimke: "Érzelmi kimerülés", szin: "#fed7aa" },
-      { cimke: "Kapcsolati szabotázs", szin: "#fca5a5" }
+      { cimke: "Kapcsolatok rontása", szin: "#fca5a5" }
     ]
   },
   haszon: {
@@ -308,7 +308,7 @@ const ADATOK = {
     opciok: [
       { cimke: "Biztonság/Védelem", szin: "#bbf7d0", mondat: "A minta eddig biztonságot adott nekem." },
       { cimke: "Figyelem kapása", szin: "#bfdbfe", mondat: "A minta eddig figyelmet adott nekem." },
-      { cimke: "Kontroll fenntartása", szin: "#fde68a", mondat: "A minta eddig kontrollt adott nekem." },
+      { cimke: "Irányítás megtartása", szin: "#fde68a", mondat: "A minta eddig az irányítás érzését adta nekem." },
       { cimke: "Tehermentesülés", szin: "#fed7aa", mondat: "A minta eddig levette rólam a terhet." },
       { cimke: "Szeretet/Elfogadás keresése", szin: "#fbcfe8", mondat: "A minta eddig elfogadást keresett nekem." },
       { cimke: "Együttérzés", szin: "#fca5a5", mondat: "A minta eddig együttérzést adott nekem." },
@@ -327,39 +327,39 @@ const ADATOK = {
     cim: "Fogadalmak és eskük",
     opciok: [
       { cimke: "Nincs fogadalom", szin: "#bbf7d0" },
-      { cimke: "Sosem lesz jobb", szin: "#fca5a5" },
-      { cimke: "Nem bízom meg senkiben", szin: "#fecaca" },
-      { cimke: "Sosem engedem el", szin: "#fcd5d5" },
-      { cimke: "Mindig erősnek kell lennem", szin: "#fed7aa" },
-      { cimke: "Nem mutatok érzelmeket", szin: "#e5e7eb" },
-      { cimke: "Nem lesz senki fontosabb", szin: "#fecdd3" },
-      { cimke: "Nem engedem meg magamnak", szin: "#fca5a5" },
-      { cimke: "Mindig áldozatot hozok", szin: "#fed7aa" },
-      { cimke: "Sosem bocsátok meg", szin: "#fecaca" },
-      { cimke: "Mindig csendben maradok", szin: "#fcd5d5" },
-      { cimke: "Egyedül vagyok biztonságban", szin: "#e5e7eb" },
-      { cimke: "Hű maradok a családi mintához", szin: "#fca5a5" },
-      { cimke: "Mindig védekeznem kell", szin: "#fed7aa" },
-      { cimke: "Sosem változom meg", szin: "#fecaca" }
+      { cimke: "Sosem lesz jobb", szin: "#fca5a5", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy minden nehéz marad." },
+      { cimke: "Nem bízom meg senkiben", szin: "#fecaca", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy távol tartok mindenkit." },
+      { cimke: "Sosem engedem el", szin: "#fcd5d5", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy örökké kapaszkodom." },
+      { cimke: "Mindig erősnek kell lennem", szin: "#fed7aa", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy mindig erősnek kell lennem." },
+      { cimke: "Nem mutatok érzelmeket", szin: "#e5e7eb", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy elrejtem az érzéseimet." },
+      { cimke: "Nem lesz senki fontosabb", szin: "#fecdd3", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy egyetlen embernek adom a szívemet." },
+      { cimke: "Nem engedem meg magamnak", szin: "#fca5a5", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy lemondok a jóról." },
+      { cimke: "Mindig áldozatot hozok", szin: "#fed7aa", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy mindig áldozatot hozok." },
+      { cimke: "Sosem bocsátok meg", szin: "#fecaca", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy örökké haragszom." },
+      { cimke: "Mindig csendben maradok", szin: "#fcd5d5", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy mindig csendben maradok." },
+      { cimke: "Egyedül vagyok biztonságban", szin: "#e5e7eb", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy egyedül maradok." },
+      { cimke: "Hű maradok a családi mintához", szin: "#fca5a5", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy a családi mintát követem." },
+      { cimke: "Mindig védekeznem kell", szin: "#fed7aa", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy mindig védekeznem kell." },
+      { cimke: "Sosem változom meg", szin: "#fecaca", mondat: "Visszaadom a múltnak azt a fogadalmat, hogy örökre ugyanilyen maradok." }
     ]
   },
   mikroszkop: {
     cim: "Mikroszkóp - Mélyebb Vizsgálat",
     opciok: [
       { cimke: "Nincs további réteg", szin: "#bbf7d0" },
-      { cimke: "Korábbi élet/Karma", szin: "#e9d5ff" },
-      { cimke: "Családi/Generációs minta", szin: "#ddd6fe" },
-      { cimke: "Mélyebb traumaréteg", szin: "#fca5a5" },
-      { cimke: "Másik személyiségrész", szin: "#bfdbfe" },
-      { cimke: "Árnyék aspektus", szin: "#c7d2fe" },
+      { cimke: "Korábbi élet", szin: "#e9d5ff" },
+      { cimke: "Családi/Nemzedéki minta", szin: "#ddd6fe" },
+      { cimke: "Mélyebb sebzettség", szin: "#fca5a5" },
+      { cimke: "Másik énrész", szin: "#bfdbfe" },
+      { cimke: "Árnyékoldal", szin: "#c7d2fe" },
       { cimke: "Lelki szerződés", szin: "#f5d0fe" },
-      { cimke: "Energetikus kötődés", szin: "#fbcfe8" },
-      { cimke: "Ősi/Kollektív fájdalom", szin: "#fecdd3" },
+      { cimke: "Energiakötődés", szin: "#fbcfe8" },
+      { cimke: "Ősi/Közös fájdalom", szin: "#fecdd3" },
       { cimke: "Belső gyermek", szin: "#a7f3d0" },
       { cimke: "Kimondatlan szükséglet", szin: "#fde68a" },
-      { cimke: "Megoldatlan konfliktus", szin: "#fed7aa" },
+      { cimke: "Megoldatlan ellentét", szin: "#fed7aa" },
       { cimke: "További érzelmi réteg", szin: "#fecaca" },
-      { cimke: "Spirituális aspektus", szin: "#d8b4fe" }
+      { cimke: "Szellemi réteg", szin: "#d8b4fe" }
     ]
   },
   ujHit: {
@@ -389,11 +389,11 @@ const ADATOK = {
       { cimke: "Rózsaszín (szeretet)", szin: "#fbcfe8", mondat: "Rózsaszín fény vesz körül." },
       { cimke: "Zöld (gyógyulás)", szin: "#bbf7d0", mondat: "Zöld fény vesz körül." },
       { cimke: "Kék (béke)", szin: "#bfdbfe", mondat: "Kék fény vesz körül." },
-      { cimke: "Lila (spiritualitás)", szin: "#e9d5ff", mondat: "Lila fény vesz körül." },
+      { cimke: "Lila (szellemiség)", szin: "#e9d5ff", mondat: "Lila fény vesz körül." },
       { cimke: "Sárga (öröm)", szin: "#fef3c7", mondat: "Sárga fény vesz körül." },
-      { cimke: "Narancs (kreativitás)", szin: "#fed7aa", mondat: "Narancs fény vesz körül." },
+      { cimke: "Narancs (alkotókedv)", szin: "#fed7aa", mondat: "Narancs fény vesz körül." },
       { cimke: "Piros (életerő)", szin: "#fecaca", mondat: "Piros fény vesz körül." },
-      { cimke: "Türkiz (kommunikáció)", szin: "#99f6e4", mondat: "Türkiz fény vesz körül." },
+      { cimke: "Türkiz (önkifejezés)", szin: "#99f6e4", mondat: "Türkiz fény vesz körül." },
       { cimke: "Ezüst (védelem)", szin: "#e5e7eb", mondat: "Ezüst fény vesz körül." },
       { cimke: "Indigó (megérzés)", szin: "#c7d2fe", mondat: "Indigó fény vesz körül." }
     ]
@@ -440,7 +440,7 @@ const ADATOK = {
       { cimke: "Tisztánlátás", szin: "#bbf7d0", mondat: "Tisztán látom a következő lépésemet." },
       { cimke: "Megérzés", szin: "#99f6e4", mondat: "Hallgatok a belső hangomra." },
       { cimke: "Bölcsesség", szin: "#a5f3fc", mondat: "A tapasztalataim bölcsebbé tesznek." },
-      { cimke: "Kreativitás", szin: "#bfdbfe", mondat: "Új megoldásokat találok." },
+      { cimke: "Alkotókedv", szin: "#bfdbfe", mondat: "Új megoldásokat találok." },
       { cimke: "Rugalmasság", szin: "#c7d2fe", mondat: "Rugalmasan alakulok a változással." },
       { cimke: "Életerő", szin: "#ddd6fe", mondat: "Életerő áramlik bennem." },
       { cimke: "Együttérzés", szin: "#e9d5ff", mondat: "Gyengéd vagyok magammal." },
@@ -514,7 +514,7 @@ const ADATOK = {
       { cimke: "Természet", szin: "#99f6e4", mondat: "Tölts a héten egy órát a természetben." },
       { cimke: "Felolvasás", szin: "#a5f3fc", mondat: "Olvasd fel reggelente az integráló szövegedet." },
       { cimke: "Tükörgyakorlat", szin: "#bfdbfe", mondat: "Nézz a tükörbe, és mondj magadnak egy kedves mondatot." },
-      { cimke: "Testpásztázás", szin: "#c7d2fe", mondat: "Lefekvés előtt figyeld végig a testedet a talpadtól a fejedig." },
+      { cimke: "Testfigyelés", szin: "#c7d2fe", mondat: "Lefekvés előtt figyeld végig a testedet a talpadtól a fejedig." },
       { cimke: "Kéz a szíven", szin: "#ddd6fe", mondat: "Tedd a kezed a szívedre, és vegyél öt nyugodt lélegzetet." },
       { cimke: "Rajzolás", szin: "#e9d5ff", mondat: "Rajzold le, milyen most az új érzés benned." },
       { cimke: "Zene", szin: "#fbcfe8", mondat: "Hallgass meg naponta egy zenét, amely megnyugtat." },
@@ -526,6 +526,26 @@ const ADATOK = {
       { cimke: "Beszélgetés", szin: "#99f6e4", mondat: "Oszd meg egy megbízható emberrel, mi változott benned." }
     ]
   },
+};
+
+/* Átnevezett címkék (régi: új), hogy a félbehagyott alkalmak is folytathatók legyenek */
+const ATNEVEZESEK = {
+  eletterulet: {"Munka/Karrier":"Munka/Hivatás","Spiritualitás":"Lelki út","Szabadidő/Hobbik":"Szabadidő/Kedvtelés","Kreativitás/Alkotás":"Alkotás","Szexualitás/Intimitás":"Szexualitás/Meghittség","Kommunikáció":"Önkifejezés"},
+  erzelem: {"Frusztráció":"Feszültség"},
+  trauma: {"Érzelmi manipuláció":"Érzelmi befolyásolás","Természeti katasztrófa":"Természeti csapás","Családi konfliktus":"Családi viszály"},
+  lelkiSerules: {"Állandó kritika":"Állandó bírálat","Fizikai elhanyagolás":"Testi elhanyagolás"},
+  kapcsolat: {"Partner/Házastárs":"Társ/Házastárs","Volt partner":"Volt társ","Kolléga":"Munkatárs","Tanár/Mentor":"Tanár/Segítő","Előző generáció/Ősök":"Ősök/Előző nemzedék"},
+  eredet: {"Generációs":"Felmenőktől"},
+  csakra: {"3. szem":"Harmadik szem"},
+  blokkJelleg: {"Érzelmi blokk":"Érzelmi","Mentális blokk":"Gondolati","Fizikai blokk":"Testi","Energetikai blokk":"Energiaszintű","Spirituális blokk":"Szellemi","Karmikus blokk":"Sorsszerű/Karmikus","Családi blokk":"Családi","Ősi/Generációs blokk":"Ősi/Nemzedéki","Társadalmi/Kollektív blokk":"Társadalmi/Közös","Kapcsolati blokk":"Kapcsolati"},
+  vedekezes: {"Kompenzáció":"Ellensúlyozás","Agresszió":"Támadás","Kontroll":"Irányítás","Disszociáció/Leválás":"Leválás önmagamról","Burkolt agresszió":"Burkolt támadás"},
+  szerepek: {"Partner/Házastárs":"Társ/Házastárs","Tanár/Mentor":"Tanár/Segítő"},
+  szabotazs: {"Impulzív viselkedés":"Hirtelen cselekvés","Passzivitás":"Tétlenség","Kapcsolati szabotázs":"Kapcsolatok rontása"},
+  haszon: {"Kontroll fenntartása":"Irányítás megtartása"},
+  mikroszkop: {"Korábbi élet/Karma":"Korábbi élet","Családi/Generációs minta":"Családi/Nemzedéki minta","Mélyebb traumaréteg":"Mélyebb sebzettség","Másik személyiségrész":"Másik énrész","Árnyék aspektus":"Árnyékoldal","Energetikus kötődés":"Energiakötődés","Ősi/Kollektív fájdalom":"Ősi/Közös fájdalom","Spirituális aspektus":"Szellemi réteg","Megoldatlan konfliktus":"Megoldatlan ellentét"},
+  eroforras: {"Kreativitás":"Alkotókedv"},
+  szinek: {"Lila (spiritualitás)":"Lila (szellemiség)","Narancs (kreativitás)":"Narancs (alkotókedv)","Türkiz (kommunikáció)":"Türkiz (önkifejezés)"},
+  eszkoz: {"Testpásztázás":"Testfigyelés"}
 };
 
 /* Lehetőségnyitó kérdések: a kulcsszó (legfeljebb 14 betű) látszik a körön, a kérdést kapja meg a kliens */
